@@ -83,7 +83,15 @@ with ideas from VALORANT's netcode articles, keeping the 30 Hz tick:
   most). Either player's crossing of a loading zone switches the BSP and
   brings the other to them, as in split screen co-op. A player
   outside the loaded BSP and falling for two seconds is brought back beside
-  the host, else a teammate. The players spawn at the level's start, as
+  the host, else a teammate. A level's scripts switch the BSP too
+  (`switch_bsp`), for whoever stands in one of their volumes, and move no
+  one else (Operation Purgepoint's x05): in the two seconds after any
+  switch, a player it left outside the new BSP, falling or standing in the
+  void, is brought at once beside a teammate in it. And with players in two
+  volumes whose scripts switch to different BSPs, a continuous script's
+  switch back waits while anyone still stands in the volume a script
+  switched it for, rather than switching it back and forth. The players
+  spawn at the level's start, as
   split screen's do, and a dead player watches through the campaign's
   dead camera and comes back beside the other by the campaign's own test
   (`players_respawn_coop`: nothing dangerous, the teammate on the ground),
