@@ -2760,6 +2760,7 @@ static boolean client_try_attach(
 	long child_index = object_find((short)PIN(event->reals[0], -1.0f, 32767.0f), event->target, event->tag_index,
 		_object_mask_all);
 	long ancestor_index;
+	boolean off_map;
 
 	if (parent_index == NONE || child_index == NONE)
 		return FALSE;
@@ -2769,6 +2770,18 @@ static boolean client_try_attach(
 	if (event->type == _coop_attach && object_get(child_index)->object.parent_object_index == parent_index)
 	{
 		client_show_attached_item(child_index);
+		return TRUE;
+	}
+	/* an item an update called carried is off the map and hidden here
+	(network_objects.c). One in a unit's inventory here waits for that unit's
+	next inventory. Any other goes back on the map for the attach, as an object
+	state would put it back; an inventory that takes it later takes it off
+	again. (objects_scripting_attach leaves a child with a parent as it is) */
+	off_map = event->type == _coop_attach && object_get(child_index)->object.parent_object_index == NONE &&
+		!TEST_FLAG(object_get(child_index)->object.flags, _object_connected_to_map_bit);
+	if (off_map && TEST_FLAG(_object_mask_item, object_get(child_index)->object.type) &&
+		TEST_FLAG(item_get(child_index)->item.flags, _item_attached_to_unit_bit))
+	{
 		return TRUE;
 	}
 	/* (not to one of its own children, which objects.c cannot do: copies
@@ -2783,6 +2796,11 @@ static boolean client_try_attach(
 		objects_scripting_detach(parent_index, child_index);
 	else
 	{
+		if (off_map)
+		{
+			object_reconnect_to_map(child_index, NULL);
+			object_set_visibility(child_index, TRUE);
+		}
 		objects_scripting_attach(parent_index, object_marker_name(parent_index, event->value), child_index,
 			object_marker_name(child_index, event->frame));
 		client_show_attached_item(child_index);
