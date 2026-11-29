@@ -85,7 +85,12 @@ These files are in the data root:
 | `mods/` | Mods: folders of Halo PC tag files whose sounds, bitmaps, text and models play over the maps' on this machine, in the order of the main menu's Mods (`load_order.toml`). Refer to [docs/mods.md](../../docs/mods.md). |
 
 The settings are in `config.toml` next to the executable. Refer to
-"Settings". Internet play's MQTT brokers are in `brokers.txt` next to it
+"Settings". On Windows, an icon of your own, `halo.ico` next to `halo.exe`,
+becomes the game's icon (Explorer's, the taskbar's and the window's) from
+its next start: the game puts it in a copy of `halo.exe` that takes the
+running one's place (`port/windows/src/win32_icon.c`), and again after an
+update; `halo.ico.applied` records that it did. The repository and its
+releases keep their own icon. Internet play's MQTT brokers are in `brokers.txt` next to it
 (`network.brokers_file`).
 
 A crash's report is described in "Crash reports" in

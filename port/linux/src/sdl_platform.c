@@ -112,6 +112,8 @@ void updater_start(void);
 /* port/windows/src/win32_achievements.c's */
 void achievements_app_start(void);
 int achievements_app_show(void);
+/* port/windows/src/win32_icon.c's: halo.ico, the player's, as halo.exe's icon */
+void exe_icon_start(void);
 #endif
 void updater_poll(SDL_Window *window);
 /* the windows' icon, a PNG (tools/embed_assets.py, port/assets/icon) */
@@ -245,6 +247,10 @@ BOOL platform_sdl_initialize(void)
 #ifdef HALO_WINDOWS
 		/* (the achievements' companion program, when it is next to the game) */
 		achievements_app_start();
+		/* (an icon of the player's own, halo.ico next to the game, put in
+		halo.exe for its next start; after updater_start, which deletes the
+		halo.exe.old a previous one left) */
+		exe_icon_start();
 #endif
 		/* (a player's public game on the master servers too, with a
 		publisher key: server_master.c) */
