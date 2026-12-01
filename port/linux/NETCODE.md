@@ -90,7 +90,9 @@ with ideas from VALORANT's netcode articles, keeping the 30 Hz tick:
   void, is brought at once beside a teammate in it. And with players in two
   volumes whose scripts switch to different BSPs, a continuous script's
   switch back waits while anyone still stands in the volume a script
-  switched it for, rather than switching it back and forth. The players
+  switched it for. The switch must run in the true arm of the player-volume
+  test or the expression following its sleep_until, in the same tick. A later
+  loading-zone transition clears the hold. The players
   spawn at the level's start, as
   split screen's do, and a dead player watches through the campaign's
   dead camera and comes back beside the other by the campaign's own test
