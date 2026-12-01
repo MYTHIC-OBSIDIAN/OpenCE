@@ -19,7 +19,11 @@ def generated(fault=None):
         function(objects, "objects_scripting_attach"),
         function(objects, "objects_scripting_detach"),
         function(read("source/units/units.c"), "unit_network_add_weapon"),
-        function(coop, "client_apply_attach"),
+        # (this build's client_apply_attach holds an attach until its objects
+        # are here, client_try_attach, and shows an item a script hung)
+        "#define client_show_attached_item(child_index) ((void)0)",
+        function(coop, "client_try_attach"),
+        "static void client_apply_attach(struct distributed_coop_event const *event) { client_try_attach(event); }",
     ])
     if fault:
         code = mutated(code, *fault)

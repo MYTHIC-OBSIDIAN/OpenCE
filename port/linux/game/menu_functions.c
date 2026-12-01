@@ -7573,14 +7573,25 @@ static boolean join4_set(short controller, unsigned char state)
 	return TRUE;
 }
 
-/* "port join4 back" (player 1's B): back to the lobby, nobody added
-(FALSE for another player's); a controller that plays nobody and is not
-joining has nothing of its own to leave, so its B goes back too (player
-1 on the keyboard, the controller on port 1) */
+/* "port join4 back": back to the lobby, nobody added. The screen handles B
+before the quarters, so a joining pad's B (port 0's too) is left to its
+quarter. A controller that plays nobody and is not joining has nothing of
+its own to leave, so its B goes back (player 1 on the keyboard, the
+controller on port 1); a playing one's does when port 0 is not playing; the
+keyboard's (port 0's) closes the screen when it plays, or when no one does */
 static boolean join4_back(short controller)
 {
-	if (controller > 0 && (controller >= MAXIMUM_LOCAL_PLAYERS || join4.state[controller] != _join4_away ||
-		lobby_controller_playing(controller)))
+	short other;
+
+	if (controller < 0 || controller >= MAXIMUM_LOCAL_PLAYERS || join4.state[controller] != _join4_away)
+		return FALSE;
+	if (controller == 0 && !lobby_controller_playing(0))
+	{
+		for (other = 1; other < MAXIMUM_LOCAL_PLAYERS; other++)
+			if (lobby_controller_playing(other))
+				return FALSE;
+	}
+	else if (controller != 0 && lobby_controller_playing(controller) && lobby_controller_playing(0))
 		return FALSE;
 	lobby_join_reset();
 	return TRUE;
