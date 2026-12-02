@@ -495,9 +495,6 @@ static struct
 	short script_switch_volume;
 	short script_switch_from;
 	boolean script_switch_logged;
-	/* when each local player was last told the host's crossing switches
-	the BSP (players_coop_show_host_wait) */
-	long host_wait_message_times[MAXIMUM_LOCAL_PLAYERS];
 	/* where each player last stood on the ground, and on which BSP: where
 	everyone comes back when the last checkpoint was on another one */
 	short ground_structure_bsp_index;
@@ -3609,32 +3606,6 @@ void players_coop_note_script_bsp_switch(
 	players_coop_state.script_switch_volume = trigger_volume_index;
 	players_coop_state.script_switch_from = from_structure_bsp_index;
 	players_coop_state.script_switch_logged = FALSE;
-}
-
-/* port: tells a co-op client's players standing on a loading zone that the
-host's crossing switches the BSP, at once and every
-COOP_HOST_WAIT_MESSAGE_TICKS while they stand there */
-static void players_coop_show_host_wait(
-	void)
-{
-	short local_player_index;
-
-	for (local_player_index = 0; local_player_index < MAXIMUM_LOCAL_PLAYERS; local_player_index++)
-	{
-		long player_index = local_player_get_player_index(local_player_index);
-		long unit_index = player_index != NONE ? player_get(player_index)->unit_index : NONE;
-		long *time = &players_coop_state.host_wait_message_times[local_player_index];
-
-		if (unit_index == NONE || players_coop_bsp_switch_trigger(unit_index) == NONE)
-		{
-			*time = 0;
-			continue;
-		}
-		if (*time != 0 && game_time_get() - *time < COOP_HOST_WAIT_MESSAGE_TICKS)
-			continue;
-		*time = game_time_get();
-		hud_print_message(local_player_index, L"Waiting for the host to cross");
-	}
 }
 
 static void player_teleport_on_bsp_switch(
