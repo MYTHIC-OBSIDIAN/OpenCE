@@ -28,7 +28,7 @@ struct mcc_resource_file {
     char *names;
     struct mcc_resource_item *items;
     uint32_t count,data_bytes;
-    int own; /* the map's own file, not a shared one (mcc_package_shared_resource) */
+    int own; /* the map's own file, not a shared one (this build's packages have none) */
     char path[128];
 };
 struct mcc_resources { struct mcc_resource_file files[2]; };
@@ -86,7 +86,7 @@ static int mcc_resource_open(struct mcc_resource_file *file,unsigned type,char c
     }
     file->count=count;
     file->data_bytes=names;
-    file->own=!mcc_package_shared_resource(path,type);
+    file->own=1;
     strcpy(file->path,path);
     return 1;
 failed:

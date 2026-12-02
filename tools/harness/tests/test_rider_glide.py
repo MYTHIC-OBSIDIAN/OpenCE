@@ -56,6 +56,7 @@ def generated(fault=None):
           r'real_matrix4x3 carried_nodes\[CARRIED_NODES\]', 'long carried_frame', 'short carried_object_count',
           'short carried_node_count']] +
         ['static real interpolation_fraction = 1.0f;',
+         re.search(r'^static boolean coop_host_view_drawn\[MAXIMUM_LOCAL_PLAYERS\];$', render, re.M).group(),
          structure(bipeds, 'biped_riding_write_record'),
          re.search(r'^static struct biped_riding_write_record biped_riding_writes\[.*$', bipeds, re.M).group()] +
         [function(render, name) for name in
@@ -67,8 +68,12 @@ def generated(fault=None):
           'render_interpolation_object_node_matrices', 'render_interpolation_object_point',
           'render_interpolation_correct_object',
           'render_interpolation_camera_unmoved', 'observer_blend', 'observer_cut',
-          'render_interpolation_blended_camera', 'render_interpolation_carried_camera',
-          'render_interpolation_direct_camera', 'render_interpolation_camera']] +
+          'render_interpolation_blended_camera', 'render_interpolation_carried_camera']] +
+        # (DIRECT CAMERA off, as upstream's test compiled it for Android: the
+        # observer as it is)
+        ['static struct observer_result const *render_interpolation_direct_camera(short local_player_index, '
+         'struct observer_result const *observer) { (void)local_player_index; return observer; }',
+         function(render, 'render_interpolation_camera')] +
         [function(read(RIDING), name) for name in
          ['vehicle_riding_correction_identity', 'riding_correction_matrix', 'vehicle_riding_correction_compose',
           'vehicle_riding_correction_since', 'vehicle_riding_yaw', 'vehicle_riding_turn_vector',

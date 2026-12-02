@@ -5,6 +5,9 @@
 The map's globals have a multiplayer HUD bitmap,
 or none (NONE), as on some Custom Edition campaign maps. */
 #define PIN(x, lo, hi) ((x) < (lo) ? (lo) : (x) > (hi) ? (hi) : (x))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+/* (this build's MCC bitmaps' units: an Xbox map's, 1) */
+#define mcc_hud_bitmap_scale(tag_index) 1.0f
 typedef struct { real x, y; } real_point2d;
 typedef struct { short x, y; } point2d;
 typedef struct { real x0, x1, y0, y1; } real_rectangle2d;

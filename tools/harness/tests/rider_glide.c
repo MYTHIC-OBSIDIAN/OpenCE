@@ -70,6 +70,20 @@ static struct object_datum *object_get(long index) { return (struct object_datum
 static real_matrix4x3 *object_get_node_matrices(long index) { return &nodes[index & 0xFFFF]; }
 static boolean interpolation_enabled = TRUE;
 static int halo_interpolation_enabled(void) { return interpolation_enabled; }
+/* (this build's co-op client's view of the host's cutscene: none here) */
+struct network_coop_view
+{
+	real_point3d position;
+	real_vector3d forward;
+	real_vector3d up;
+	real field_of_view;
+	long object_index;
+};
+static boolean network_coop_client_host_view(struct network_coop_view *previous, struct network_coop_view *latest)
+{
+	return FALSE;
+}
+static long network_coop_client_camera_object(void) { return NONE; }
 static long player_control_get_unit_index(short local_player_index) { return local_player_index == 0 ? RIDER : NONE; }
 static short unit_get_local_player_index(long index) { return index == RIDER ? 0 : NONE; }
 
