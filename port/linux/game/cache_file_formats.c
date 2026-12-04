@@ -3258,8 +3258,9 @@ scale), so the scale takes them in:
 
 Halo PC reads the placement's flag only on statics, meters and numbers, as
 Chimera found (adapted from Chimera, by SnowyMouse): crosshair and overlay
-items are scaled by their bitmap's flags alone. A number keeps its flag,
-which hud_draw_numbers reads: its scale is not its digits'. */
+items are scaled by their bitmap's flags alone, and one drawing an
+unflagged bitmap is left as it is. A number keeps its flag, which
+hud_draw_numbers reads: its scale is not its digits'. */
 static void hud_placement_convert(
 	uint8_t *placement,
 	int bitmap_flags,
