@@ -2136,36 +2136,33 @@ void hud_draw_numbers(
 			/* port: Halo PC draws the digits at half their size, spaced as
 			the digits tag says, for a number flagged to use its high
 			resolution scale (its Custom Edition maps' digits are twice the
-			size) or digits whose bitmap has its half HUD scale (or, on a
-			Custom Edition map, forces the high resolution scale: the
-			waypoints' distances, custom_edition_hud_scale.c) */
-			digit_scale = TEST_FLAG(numbers->placement.multiplayer_scaling_flags, _hud_use_high_resolution_scale_bit) ||
-				TEST_FLAG(bitmap_group->flags, _bitmap_group_half_hud_scale_bit) ||
-				custom_edition_hud_bitmap_scale(hud_number->number_bitmap.index) < 1.0f ?
-				scale*0.5f : scale;
-			/* port: and at a quarter for digits whose bitmap has both of
-			Halo PC's flags, four times the Xbox's (Halo PC's own maps') */
-			if (TEST_FLAG(bitmap_group->flags, _bitmap_group_half_hud_scale_bit) &&
-				TEST_FLAG(bitmap_group->flags, _bitmap_group_force_hud_high_resolution_scale_bit))
+			size), and half again for each of Halo PC's HUD scale flags
+			their bitmap has. On a Custom Edition map the map's own flags
+			decide the layout and a replacement's its pixels, and a
+			waypoint's distance is drawn at half the HUD's scale
+			(custom_edition_hud_scale.c) */
+			if (custom_edition_cache_tags_loaded())
 			{
-				digit_scale = scale*0.25f;
+				digit_scale = custom_edition_hud_digit_scale(hud_number->number_bitmap.index,
+					TEST_FLAG(numbers->placement.multiplayer_scaling_flags, _hud_use_high_resolution_scale_bit),
+					TEST_FLAG(draw_flags, _hud_draw_halo_pc_waypoint_bit), &scale);
+			}
+			else
+			{
+				digit_scale = TEST_FLAG(numbers->placement.multiplayer_scaling_flags, _hud_use_high_resolution_scale_bit) ||
+					TEST_FLAG(bitmap_group->flags, _bitmap_group_half_hud_scale_bit) ?
+					scale*0.5f : scale;
+				/* port: and at a quarter for digits whose bitmap has both of
+				Halo PC's flags, four times the Xbox's (Halo PC's own maps') */
+				if (TEST_FLAG(bitmap_group->flags, _bitmap_group_half_hud_scale_bit) &&
+					TEST_FLAG(bitmap_group->flags, _bitmap_group_force_hud_high_resolution_scale_bit))
+				{
+					digit_scale = scale*0.25f;
+				}
 			}
 			/* port: an MCC map's HUD canvas (mcc_hud.c) */
 			if (mcc_cache_tags_loaded())
 				digit_scale *= mcc_hud_canvas_scale();
-			/* port: Halo PC draws a waypoint's distance at half the HUD's
-			scale, its digits and their spacing, as its digits have twice the
-			Xbox's pixels; digits whose bitmap has Halo PC's HUD scale flags
-			(the halopc-restored HUD's) are drawn at their flags' scale and
-			spaced as the digits tag says instead, as an element drawing them
-			is */
-			if (TEST_FLAG(draw_flags, _hud_draw_halo_pc_waypoint_bit) &&
-				custom_edition_cache_tags_loaded() &&
-				custom_edition_hud_bitmap_scale(hud_number->number_bitmap.index) == 1.0f)
-			{
-				scale *= 0.5f;
-				digit_scale *= 0.5f;
-			}
 
 			if (TEST_FLAG(numbers->number_flags, _hud_number_show_trailing_m_bit))
 			{

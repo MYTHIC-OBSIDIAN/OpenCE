@@ -19,4 +19,10 @@ hud_nav_points.c, hud_unit.c, mcc_hud_draw.c, hud_weapon.c).
 1 for any other map, or a bitmap without the flags */
 real custom_edition_hud_bitmap_scale(long bitmap_group_index);
 
+/* the scale a Custom Edition map's HUD draws a number's digits at, and the
+spacing (*spacing_scale, the HUD's scale, halved for a waypoint's distance
+on digits without the map's flags): the map's own flags choose the layout
+and a replacement bitmap's its pixels (mod_bitmaps_map_flags) */
+real custom_edition_hud_digit_scale(long bitmap_index, boolean high_resolution, boolean waypoint, real *spacing_scale);
+
 #endif

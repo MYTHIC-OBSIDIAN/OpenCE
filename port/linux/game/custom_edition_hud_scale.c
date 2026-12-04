@@ -28,6 +28,7 @@ Chimera (SnowyMouse) reads, as cache_file_formats.c has them.
 #include "bitmaps/bitmap_group.h"
 #include "tag_files/tag_groups.h"
 #include "custom_edition_cache.h"
+#include "mods.h"
 #include "custom_edition_hud_scale.h"
 
 /* ---------- public code */
@@ -43,4 +44,29 @@ real custom_edition_hud_bitmap_scale(
 	/* port: each flag halves it, as the placements' conversion does */
 	return (TEST_FLAG(group->flags, CUSTOM_EDITION_BITMAP_HALF_HUD_SCALE_BIT) ? 0.5f : 1.0f) *
 		(TEST_FLAG(group->flags, CUSTOM_EDITION_BITMAP_FORCE_HUD_HIGH_RESOLUTION_SCALE_BIT) ? 0.5f : 1.0f);
+}
+
+real custom_edition_hud_digit_scale(
+	long bitmap_index,
+	boolean high_resolution,
+	boolean waypoint,
+	real *spacing_scale)
+{
+	unsigned short map_flags = mod_bitmaps_map_flags(bitmap_index);
+	real glyph_scale = custom_edition_hud_bitmap_scale(bitmap_index);
+
+	/* port: the map's own flags choose the layout, a replacement's flags its
+	pixels: a replacement may set half scale just to fit twice as many pixels
+	in the same glyph. Digits without the map's flags are halved by the
+	number's high resolution scale, and a waypoint's distance is drawn at
+	half the HUD's scale, its spacing too, as Halo PC draws them */
+	if (!(map_flags & (FLAG(CUSTOM_EDITION_BITMAP_HALF_HUD_SCALE_BIT) |
+		FLAG(CUSTOM_EDITION_BITMAP_FORCE_HUD_HIGH_RESOLUTION_SCALE_BIT))))
+	{
+		if (waypoint)
+			*spacing_scale *= 0.5f;
+		if (high_resolution)
+			glyph_scale *= 0.5f;
+	}
+	return *spacing_scale * glyph_scale;
 }
