@@ -259,7 +259,8 @@ an element without one, a number or the motion sensor's blips) */
 #define NO_HUD_BITMAP (-1)
 /* Halo PC's bitmap flags that halve the scale of a HUD element drawing the
 bitmap, as the element's own high resolution scale does (Invader's
-bitmap.json: "half hud scale", "force hud use highres scale") */
+bitmap.json: "half hud scale", "force hud use highres scale";
+custom_edition_hud_scale.h has the same) */
 #define BITMAP_GROUP_FLAGS_OFFSET 0x06
 #define BITMAP_HALF_HUD_SCALE_BIT 4
 #define BITMAP_FORCE_HUD_HIGH_RESOLUTION_SCALE_BIT 7
@@ -3515,7 +3516,7 @@ static uint8_t *hud_conversion_block_elements(
 	return conversion->state->tag_cache + elements_offset;
 }
 
-/* an element's placement halved where Halo PC halves it; a crosshair's or
+/* an element's placement scaled where Halo PC scales it; a crosshair's or
 overlay's item's by its bitmap's flags alone (hud_placement_convert) */
 static void hud_conversion_placement(
 	void *context,
