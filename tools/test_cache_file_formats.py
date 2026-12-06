@@ -1065,14 +1065,14 @@ def test_hud_elements_without_the_high_resolution_scale_keep_theirs(report_tool,
     assert (f32_at(tags, statics + 0xB4 + 0x28), u16_at(tags, statics + 0xB4 + 0x30)) == (0.75, 3)
 
 
-@pytest.mark.parametrize("flag, scale", [(1 << 4, 0.5), (1 << 7, 0.25), (1 << 4 | 1 << 7, 0.25)],
-                         ids=["half hud scale", "quarter hud scale", "both"])
+@pytest.mark.parametrize("flag, scale", [(1 << 4, 0.5), (1 << 7, 0.5), (1 << 4 | 1 << 7, 0.25)],
+                         ids=["half hud scale", "force hud use highres scale", "both"])
 def test_hud_elements_drawing_a_halo_pc_scaled_bitmap_take_its_scale(report_tool, tmp_path, flag, scale):
-    """Halo PC's bitmap flags scale every HUD element drawing the bitmap, the
-    half flag to half and the quarter flag (once "force hud use highres
-    scale") to a quarter, the quarter winning when it has both (the
-    halopc-restored HUD's): the first static and the crosshair's item draw it,
-    the second static does not."""
+    """Halo PC's bitmap flags scale every HUD element drawing the bitmap, each
+    to half: the half flag, and the force flag as the element's own high
+    resolution scale does; both (Halo PC's own maps', the halopc-restored
+    HUD's) a quarter. The first static and the crosshair's item draw it, the
+    second static does not."""
     cache = Map(weapon_hud=[((1.0, 0.5), 1), ((1.0, 1.0), 1), ((2.0, 2.0), 0)], hud_bitmap_flags=flag)
     returncode, report, tags = converted(report_tool, cache, tmp_path)
     assert returncode == 0 and report["hud_placements_rescaled"] == "2"
@@ -1085,9 +1085,21 @@ def test_hud_elements_drawing_a_halo_pc_scaled_bitmap_take_its_scale(report_tool
 
 
 def test_hud_elements_high_resolution_scale_does_not_halve_a_scaled_bitmap_again(report_tool, tmp_path):
-    """An element with the high resolution flag drawing a flagged bitmap takes
-    the bitmap's scale alone (the halopc-restored ammo icons)."""
+    """An element with the high resolution flag drawing a bitmap with both
+    flags is a quarter (the halopc-restored ammo icons): the force flag asks
+    the high resolution scale the element already has."""
     cache = Map(weapon_hud=[((1.0, 1.0), 4), ((1.0, 1.0), 0), ((2.0, 2.0), 0)], hud_bitmap_flags=1 << 4 | 1 << 7)
+    returncode, report, tags = converted(report_tool, cache, tmp_path)
+    assert returncode == 0
+    statics = u32_at(tags, cache.addresses["test\\weapon hud"] + 0x64)
+    assert (f32_at(tags, statics + 0x28), u16_at(tags, statics + 0x30)) == (0.25, 0)
+
+
+def test_hud_elements_high_resolution_scale_halves_a_half_scaled_bitmap_again(report_tool, tmp_path):
+    """An element with the high resolution flag drawing a bitmap with only the
+    half flag is a quarter, as Halo PC halves it for each: Digsite's weapons'
+    own ammo sheets (spasm.map), twice Custom Edition's stock ones."""
+    cache = Map(weapon_hud=[((1.0, 1.0), 4), ((1.0, 1.0), 0), ((2.0, 2.0), 0)], hud_bitmap_flags=1 << 4)
     returncode, report, tags = converted(report_tool, cache, tmp_path)
     assert returncode == 0
     statics = u32_at(tags, cache.addresses["test\\weapon hud"] + 0x64)

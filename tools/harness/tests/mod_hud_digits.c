@@ -30,7 +30,7 @@ static boolean ce_map;
 static void check_ce_digits(unsigned short map_flags, int pixel_ratio)
 {
 	int high_resolution, waypoint;
-	real map_scale = (map_flags & FLAG(7)) ? 0.25f : (map_flags & FLAG(4)) ? 0.5f : 1.f;
+	real map_scale = ((map_flags & FLAG(7)) ? 0.5f : 1.f) * ((map_flags & FLAG(4)) ? 0.5f : 1.f);
 
 	for (waypoint = 0; waypoint <= 1; waypoint++)
 	{
@@ -41,7 +41,7 @@ static void check_ce_digits(unsigned short map_flags, int pixel_ratio)
 			real expected_glyph = map_scale * expected_spacing;
 			real drawn = custom_edition_hud_digit_scale(0, high_resolution, waypoint, &spacing);
 
-			if (high_resolution && map_scale == 1.f && !(map_flags & FLAG(8)))
+			if (high_resolution && map_scale == 1.f)
 				expected_glyph *= 0.5f;
 			CHECK(spacing == expected_spacing, "digit advance %g, expected %g", spacing, expected_spacing);
 			CHECK(pixel_ratio * drawn == expected_glyph, "digit width %g, expected %g",

@@ -83,11 +83,11 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[1], "half")) check_family(TRUE, 0x10, 0.25f);
     else if (!strcmp(argv[1], "highres")) check_family(TRUE, 0x80, 0.25f);
     /* (a Custom Edition map, 2: Halo PC's high resolution HUD bitmaps by their
-    flags, half, a quarter or an eighth, others at their own: custom_edition_hud_scale.c) */
+    flags, half for each, others at their own: custom_edition_hud_scale.c) */
     else if (!strcmp(argv[1], "custom-edition")) {
         check_family(2, 0, 1.0f);
         check_family(2, 0x10, 0.5f);
-        check_family(2, 0x80, 0.25f); /* quarter */
+        check_family(2, 0x80, 0.5f); /* force high resolution */
         check_family(2, 0x90, 0.25f); /* both, as the halopc-restored HUD's */
     }
     else {

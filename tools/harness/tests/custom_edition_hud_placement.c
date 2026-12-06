@@ -22,18 +22,18 @@ static void placement_set(int high_resolution)
 }
 
 /* a placement of an element (reads its flag, or an item doesn't) drawing a
-bitmap with these flags, converted: its scale */
-static float converted(int high_resolution, uint16_t bitmap_flags, int reads_high_resolution)
+bitmap with these flags (HUD_BITMAP_HALF_SCALE, HUD_BITMAP_FORCE_HIGH_RESOLUTION),
+converted: its scale */
+static float converted(int high_resolution, int bitmap_flags, int reads_placement_flag)
 {
 	placement_set(high_resolution);
-	hud_placement_convert(placement, hud_bitmap_flags_scale(bitmap_flags),
-		flag_is_set(bitmap_flags, BITMAP_DISABLE_HIGH_RESOLUTION_SCALE_BIT), reads_high_resolution, &report);
+	hud_placement_convert(placement, bitmap_flags, reads_placement_flag, &report);
 	CHECK(read_f32(placement + HUD_PLACEMENT_WIDTH_SCALE_OFFSET) == read_f32(placement + HUD_PLACEMENT_HEIGHT_SCALE_OFFSET),
 		"width and height scaled apart");
-	/* (cleared, so nothing halves it again, but for an item drawing an
-	unflagged bitmap, which is left as it is) */
+	/* (an element's flag cleared, so nothing halves it again; an item's,
+	which Halo PC does not read, left as it is) */
 	CHECK(flag_is_set(read_u16(placement + HUD_PLACEMENT_SCALING_FLAGS_OFFSET), HUD_SCALING_USE_HIGH_RESOLUTION_SCALE_BIT) ==
-		(high_resolution && !reads_high_resolution && hud_bitmap_flags_scale(bitmap_flags) == 1.0f),
+		(high_resolution && !reads_placement_flag),
 		"the high resolution flag kept or cleared where it shouldn't be");
 	return read_f32(placement + HUD_PLACEMENT_WIDTH_SCALE_OFFSET);
 }
@@ -41,9 +41,8 @@ static float converted(int high_resolution, uint16_t bitmap_flags, int reads_hig
 int main(int argc, char **argv)
 {
 	const char *case_name = argv[1];
-	uint16_t const half = 1U << BITMAP_HALF_HUD_SCALE_BIT;
-	uint16_t const quarter = 1U << BITMAP_QUARTER_HUD_SCALE_BIT;
-	uint16_t const disable = 1U << BITMAP_DISABLE_HIGH_RESOLUTION_SCALE_BIT;
+	int const half = HUD_BITMAP_HALF_SCALE;
+	int const force = HUD_BITMAP_FORCE_HIGH_RESOLUTION;
 
 	CASE("stock")
 	{
@@ -53,34 +52,31 @@ int main(int argc, char **argv)
 	}
 	CASE("half")
 	{
-		/* (a flagged bitmap at its flags' scale, the element's flag or not) */
+		/* the half flag halves it, and the element's flag again: Digsite's
+		own ammo sheets (spasm.map) on its flagged elements, a quarter */
 		CHECK(converted(0, half, TRUE) == 0.5f, "a half scale bitmap not halved");
-		CHECK(converted(1, half, TRUE) == 0.5f, "a half scale bitmap halved again by the element's flag");
+		CHECK(converted(1, half, TRUE) == 0.25f, "a half scale bitmap on a flagged element not a quarter");
 	}
-	CASE("quarter")
+	CASE("force")
 	{
-		CHECK(converted(0, quarter, TRUE) == 0.25f, "a quarter scale bitmap not at a quarter");
-		CHECK(converted(1, quarter, TRUE) == 0.25f, "a quarter scale bitmap halved again by the element's flag");
+		/* the force flag asks the element's high resolution scale: half,
+		the element's flag or not */
+		CHECK(converted(0, force, TRUE) == 0.5f, "a forced bitmap not halved");
+		CHECK(converted(1, force, TRUE) == 0.5f, "a forced bitmap halved twice for one scale");
 	}
 	CASE("both")
 	{
-		/* the halopc-restored HUD's bitmaps: half and quarter, four times
-		the stock ones' pixels, at a quarter, the ammo icons and meters of
-		elements with the high resolution flag too */
-		CHECK(converted(0, half | quarter, TRUE) == 0.25f, "both flags not a quarter");
-		CHECK(converted(1, half | quarter, TRUE) == 0.25f, "both flags halved again by the element's flag");
-	}
-	CASE("disable")
-	{
-		CHECK(converted(1, disable, TRUE) == 1.0f, "disable high resolution scale did not keep it whole");
-		CHECK(converted(1, quarter | disable, TRUE) == 0.25f, "disable high resolution scale took the quarter");
-		CHECK(converted(1, 0, TRUE) == 0.5f, "the element's flag no longer halving an unflagged bitmap");
+		/* Halo PC's own maps' sheets and the halopc-restored HUD's, four
+		times the Xbox's pixels: a quarter, flagged elements or not */
+		CHECK(converted(0, half | force, TRUE) == 0.25f, "both flags not a quarter");
+		CHECK(converted(1, half | force, TRUE) == 0.25f, "both flags not a quarter on a flagged element");
 	}
 	CASE("items")
 	{
 		/* a crosshair's or overlay's item: its bitmap's flags alone */
 		CHECK(converted(1, 0, FALSE) == 1.0f, "an item halved by its placement's flag");
-		CHECK(converted(1, quarter, FALSE) == 0.25f, "an item not scaled by its bitmap");
+		CHECK(converted(1, half, FALSE) == 0.5f, "an item's half scale bitmap not halved");
+		CHECK(converted(1, half | force, FALSE) == 0.25f, "an item not scaled by its bitmap");
 	}
 	return 0;
 }

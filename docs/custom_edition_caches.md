@@ -255,27 +255,26 @@ changed:
   numbers (Chimera's `hud_bitmap_scale.cpp`): crosshair and overlay items
   keep their scale. A number's scale is not its
   digits', so a flagged number keeps the flag and `hud_draw_numbers` draws
-  its digits at half their size, spaced as the digits tag says. A bitmap
-  with the HUD scale flags Chimera reads (Invader's `bitmap.json`) is drawn
-  at the flags' scale instead, whatever the element's flag: *half hud scale*
-  at half its size, *quarter hud scale* at a quarter; *disable highres
-  scale* keeps the element's flag from halving an unflagged one. The
+  its digits at half their size, spaced as the digits tag says. A bitmap may
+  ask the same of every element that draws it, with Halo PC's bitmap flags
+  (Invader's `bitmap.json`): *force hud use highres scale* gives it the
+  element's high resolution scale, half, and *half hud scale* halves it
+  again. Halo PC's own maps' HUD sheets and the
   [halopc-restored](https://github.com/Aerocatia/halopc-restored) resource
-  maps' HUD bitmaps have four times the stock ones' pixels and set both
-  scale flags, the half for MCC's doubled HUD canvas and the quarter for
-  Halo PC: drawn at a quarter, they are the stock HUD's size, the ammo icons
-  and meters of flagged elements too (checked against the Xbox maps' HUD on
-  Coldsnap 20th Anniversary XL, which uses them). An element drawing such a
-  bitmap (a static or meter, its bitmap after its placement; a crosshair's
-  or overlay's items, their crosshair's or overlay's) gets the bitmap's
-  scale; the digits, the message icons, the triangle over a teammate, the
-  waypoints' arrows and the damage indicators, which have no placement of
-  their own, get it as they are drawn (`custom_edition_hud_scale.c`).
-  With replacement digits, the map's flags still control number placement
-  and waypoint spacing. A higher-resolution replacement scales the glyph
-  pixels to fit that layout. None of
-  the 18 Custom Edition maps on hand, nor the stock `bitmaps.map`, sets these
-  flags.
+  maps' have four times the stock ones' pixels and set both: a quarter, the
+  stock HUD's size, flagged elements or not. Digsite's weapons (`spasm.map`)
+  flag their elements and give their own sheets, twice Custom Edition's, the
+  half flag: a quarter too. An element drawing such a bitmap (a static or
+  meter, its bitmap after its placement; a crosshair's or overlay's items,
+  their crosshair's or overlay's) gets the bitmap's scale; the digits, the
+  message icons, the triangle over a teammate, the waypoints' arrows, the
+  damage indicators and the sniper scope's mask, which have no placement of
+  their own, get it as they are drawn (`custom_edition_hud_scale.c`,
+  `hud_bitmap_group_halo_pc_scale`). With replacement digits, the map's
+  flags still control number placement and waypoint spacing. A
+  higher-resolution replacement scales the glyph pixels to fit that layout.
+  None of the 18 Custom Edition maps on hand, nor the stock `bitmaps.map`,
+  sets these flags.
 - **Maps made around Halo PC's own behaviour.** Chimera fixes Halo PC to draw
   as the Xbox does, and keeps a list of the maps made around Halo PC's way
   instead, by map name (in lower case) and tag data checksum, with the
