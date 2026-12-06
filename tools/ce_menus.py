@@ -151,6 +151,14 @@ XBOX_BITMAPS = {
     "ui\\shell\\main_menu\\difficulty_select\\difficulty_options_small", "ui\\shell\\main_menu\\halo_logo",
     "ui\\shell\\main_menu\\settings_select\\player_setup\\player_profile_edit\\color_edit\\player_color_marine_large",
 }
+# the Xbox map's bitmaps that have a painted redraw (a PNG in
+# port/assets/menus/painted, not an SVG): our bitmap, its first frame the
+# map's, its second the redraw at the frame's width and height, which the
+# widget shows with HIGH-RES TEXT on ("port high res text picture",
+# menu_functions.c), as the titles are; the map's with it off
+HIGH_RES_TEXT_PICTURES = {
+    "ui\\shell\\main_menu\\halo_logo": ("main_menu/halo_logo", "painted/shell/main_menu/halo_logo.png", 640, 256),
+}
 # the frames with no redraw that are drawn from a frame of the Xbox map's
 # bitmap of the same name, whose other frames differ (<frame map=...>):
 # the same picture, or for the profile settings the Xbox's for the same
@@ -527,8 +535,23 @@ def reachable(tags: Tags) -> dict:
 
 
 def bitmap_name(tag: str) -> str:
-    """a bitmap: the Xbox map's (its path) for those it has, else ours"""
+    """a bitmap: one with a painted redraw ours (HIGH_RES_TEXT_PICTURES), the
+    Xbox map's (its path) for those it has, else ours"""
+    if tag in HIGH_RES_TEXT_PICTURES:
+        return HIGH_RES_TEXT_PICTURES[tag][0]
     return tag if tag in XBOX_BITMAPS else our_name(tag)
+
+
+def high_res_text_bitmaps() -> list:
+    """the <bitmap>s of HIGH_RES_TEXT_PICTURES, and their PNGs"""
+    lines, pngs = [], []
+    for tag, (name, png, width, height) in sorted(HIGH_RES_TEXT_PICTURES.items()):
+        lines += [f"\t<bitmap{attributes([('name', name)])}>",
+                  f"\t\t<frame{attributes([('map', tag), ('index', 0)])}/>",
+                  f"\t\t<frame{attributes([('png', png), ('width', width), ('height', height)])}/>",
+                  "\t</bitmap>"]
+        pngs.append(png)
+    return ["\n".join(lines)] if lines else [], pngs
 
 
 def widget_xml(tag: str, widget: dict, tags: Tags, functions: list, inputs: list, fonts: Counter,
@@ -578,6 +601,8 @@ def widget_xml(tag: str, widget: dict, tags: Tags, functions: list, inputs: list
         name = inputs[data["function"]]
         lines.append(f"{inner}<data{attributes([('input', f'unwired {name}' if name in INCOMPATIBLE else name)])}/>")
     lines += [f"{inner}<data{attributes([('input', name)])}/>" for name in patch.get("inputs", [])]
+    if widget["background bitmap"] in HIGH_RES_TEXT_PICTURES:
+        lines.append(f"{inner}<data{attributes([('input', 'port high res text picture')])}/>")
     lines += [f"{inner}{line}" for line in patch.get("handlers", [])]
     for handler in widget["event handlers"] if "handlers" not in patch else []:
         flags = handler["flags"]
@@ -743,6 +768,9 @@ def main() -> None:
              "<!-- The PC version's menus' bitmaps, drawn from the redraws, else the PC version's own pictures"
              " (NON_HANDDRAWN.md; tools/ce_menus.py) -->", "<menus>"]
     lines += [art.bitmap(tag) for tag in sorted(bitmaps)]
+    painted, painted_pngs = high_res_text_bitmaps()
+    lines += painted
+    art.pngs += painted_pngs
     lines += [art.title(name, text) for name, text in sorted(port_settings.TITLES.items())]
     lines += pause_art(art)
     # (voice chat's speaker, of a player who talks and of one muted: Lucide's

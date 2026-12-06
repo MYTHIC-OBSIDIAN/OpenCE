@@ -14,6 +14,10 @@
 - **The menus' mouse cursor** (the blue arrow the menus show for the
   mouse): by pugzysixtyfour (`port/assets/cursor`; `tools/achievements/cursor.cur`
   is made from it).
+- **The main menu's Halo logo** (drawn with HIGH-RES TEXT on; the player's
+  ui.map's with it off): NinjaMilez's own vector redraw, rendered with
+  their own renderer, its surface texture traced from reference imagery
+  (`port/assets/menus/painted/shell/main_menu/halo_logo.png`).
 
 ## Third-party art
 

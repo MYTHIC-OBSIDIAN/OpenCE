@@ -2391,6 +2391,18 @@ static void multiplayer_picture(struct widget_instance *list)
 		picture->animation.current_frame_index = MULTIPLAYER_JOIN_LAN_FRAME;
 }
 
+/* port: port/linux/src/text_hires.c (display.high_res_text) */
+int text_hires_enabled(void);
+
+/* "port high res text picture" (a picture's, as it is drawn): its bitmap's
+first frame is the player's ui.map's picture, its second a painted redraw
+(the main menu's Halo logo, port/assets/menus/painted), drawn with HIGH-RES
+TEXT on, as the menus' titles and button icons are; the map's with it off */
+static void high_res_text_picture(struct widget_instance *picture)
+{
+	picture->animation.current_frame_index = text_hires_enabled() ? 1 : 0;
+}
+
 /* "port gametype ok picture" (the list's, after the Xbox's description
 update, which shows the row's or the button bar's frame on it): each
 picture of which there are two, Halo PC's with PLATFORM "pc", the Xbox's
@@ -9187,4 +9199,6 @@ void pc_menu_game_data_function_invoke(
 		profile_ok_picture(widget);
 	else if (!strcmp(name, "port multiplayer picture"))
 		multiplayer_picture(widget);
+	else if (!strcmp(name, "port high res text picture"))
+		high_res_text_picture(widget);
 }

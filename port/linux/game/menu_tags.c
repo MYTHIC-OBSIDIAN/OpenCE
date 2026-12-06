@@ -452,6 +452,9 @@ static char const *const port_game_data_input_names[] =
 	"port hdr calibration",
 	/* (the credits screen's lines, drawn as it is) */
 	"port credits update",
+	/* (a picture with a painted redraw: the main menu's Halo logo, with
+	HIGH-RES TEXT on) */
+	"port high res text picture",
 };
 
 static struct
