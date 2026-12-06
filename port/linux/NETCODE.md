@@ -675,6 +675,16 @@ index in `target`) alone on the reliable stream, outside the events'
 numbering: it arrives once, and still as a level ends. A client logs it
 only for a player of its own, and only a number it knows.
 
+Version 59 is OpenCE 1.0.7's fixes that machines must agree on (network
+version 59): riders of a client's vehicle, co-op script BSP switches and the
+stranded players they move, latched buttons through an input stall, and
+square roots in single precision.
+
+Version 60 is OpenCE 1.0.8's map sharing (network version 60): a download
+asks eight pieces of each machine at once, and Custom Edition map pieces and
+MCC package blocks go compressed with zlib between machines that both say
+they can (see "Map sharing").
+
 `port/linux/network_format.txt` records the wire format of the current
 version (`tools/network_format.py`): `test_linux_port.py` fails when the
 sources' messages, kinds, bits, structs sent whole or the sizes of their
