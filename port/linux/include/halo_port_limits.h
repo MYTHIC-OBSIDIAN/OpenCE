@@ -105,8 +105,11 @@ Version 58: the host sends a client's player's achievements to it
 Version 59: OpenCE 1.0.7's fixes, which machines must agree on: riders of a
 client's vehicle (vehicle riding), co-op script BSP switches and the
 stranded players they move, latched buttons through an input stall, and
-square roots in single precision. */
-#define HALO_PORT_NETWORK_VERSION 59
+square roots in single precision.
+Version 60: OpenCE 1.0.8's map sharing: zlib-compressed Custom Edition map
+pieces and MCC package blocks (asked for only of a machine that says it can
+send them), and a download asking eight pieces of each machine at once. */
+#define HALO_PORT_NETWORK_VERSION 60
 /* ... the advertisement's reserved bytes: the version (a little-endian word),
 then flags (the byte after them, once OpenCE's gametypes' kind, zero) */
 #define HALO_PORT_ADVERTISED_VERSION_OFFSET 0

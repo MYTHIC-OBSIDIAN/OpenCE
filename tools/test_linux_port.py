@@ -614,13 +614,13 @@ def riding_version_check(text):
     # 54 a scripted vehicle's function inputs, 55 the reflection tint and RESTART LEVEL,
     # 56 a reverted host's events and inventories on the reliable stream,
     # 57 the named objects at once when they change, 58 a co-op player's achievements,
-    # 59 OpenCE 1.0.7's fixes)
-    assert re.search(r"#define HALO_PORT_NETWORK_VERSION 59\b", text["limits"])
+    # 59 OpenCE 1.0.7's fixes, 60 OpenCE 1.0.8's compressed map sharing)
+    assert re.search(r"#define HALO_PORT_NETWORK_VERSION 60\b", text["limits"])
 
 
 RIDING_CHECKS["version"] = riding_version_check
-RIDING_CONTROLS["version-lowered"] = ("limits", None, "#define HALO_PORT_NETWORK_VERSION 59",
-                                      "#define HALO_PORT_NETWORK_VERSION 58", "version")
+RIDING_CONTROLS["version-lowered"] = ("limits", None, "#define HALO_PORT_NETWORK_VERSION 60",
+                                      "#define HALO_PORT_NETWORK_VERSION 59", "version")
 
 RIDING_MCC_GUARD = "\tif (mcc_script_effects_host_movement())\n\t\treturn;\n"
 
