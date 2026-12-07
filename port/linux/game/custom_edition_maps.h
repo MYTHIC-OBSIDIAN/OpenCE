@@ -17,12 +17,14 @@ ui_widget.c ask this file for their names, descriptions and pictures.
 	0x3000 + n     stock campaign level n (co-op)
 	0x4000 + n     CE multiplayer map
 	0x6000 + n     CE campaign map (played alone or as co-op)
-	0x6800 + n     Digsite map n (the DIGSITE list's), installed or not
+	0x6800 + n     Digsite map n (digsite_maps', in UNEARTHED or DIGSITE),
+	               installed or not
 
 The map lists (port/linux/game/menu_functions.c) show the Halo PC maps of
 the multi_maps folder (Gearbox's six, and Halo PC's versions of the Xbox's)
-as MULTIPLAYER, the Xbox's own not at all, the Digsite maps as DIGSITE,
-and the other CE multiplayer maps as CUSTOM EDITION.
+as MULTIPLAYER, the Xbox's own not at all, five of the Digsite maps as
+UNEARTHED and the rest as DIGSITE, and the other CE multiplayer maps as
+CUSTOM EDITION.
 */
 
 #ifndef __CUSTOM_EDITION_MAPS_H
@@ -41,6 +43,7 @@ enum
 	_custom_edition_maps_kind_pc,
 	_custom_edition_maps_kind_digsite,
 	_custom_edition_maps_kind_listed,
+	_custom_edition_maps_kind_unearthed,
 };
 
 /* the folder a map is looked for in first, by its name, after multi_maps
@@ -133,12 +136,13 @@ short custom_edition_maps_multiplayer_entry_of(
 wchar_t const *custom_edition_maps_original_name(
 	short xbox_level);
 
-/* the Digsite maps (DIGSITE's, all of them, found or not): how many, and
-each one's display index (NONE past them) */
+/* the Digsite maps of UNEARTHED (unearthed) or DIGSITE (all of them, found
+or not): how many, and each entry's display index (NONE past them) */
 short custom_edition_maps_digsite_count(
-	void);
+	boolean unearthed);
 short custom_edition_maps_digsite_display_index(
-	short index);
+	boolean unearthed,
+	short entry);
 
 /* whether the display index's map is here to be played (a Digsite map may
 be listed without) */

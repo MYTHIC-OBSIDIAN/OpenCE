@@ -36,7 +36,9 @@ its own six, Gearbox's Danger Canyon, Death Island, Gephyrophobia, Ice
 Fields, Infinity and Timberland, and its versions of the Xbox's, with Halo
 PC's bitmaps.map and sounds.map beside them) first in the map lists'
 MULTIPLAYER, by their names (the Xbox's own multiplayer maps are not listed), and a fixed list of the Digsite maps
-(digsite_maps) in their DIGSITE; CUSTOM EDITION leaves them out. A map of
+(digsite_maps) in their UNEARTHED (Abyss, Underground, Ruined Pain, Tutorial
+and Swamp Thing: unearthed_maps) and DIGSITE (the rest); CUSTOM EDITION
+leaves them out. A map of
 multi_maps plays from there whatever other folder has one of its name; the
 Digsite maps are looked for first in digsite_maps, then in the folders of
 every other CE map. One of Halo PC's maps of multi_maps is named as Halo PC's
@@ -253,6 +255,14 @@ static struct
 	{ "ruinedpain", L"Ruined Pain" }, { "spacestation", L"Space Station" }, { "spasm", L"Spasm" },
 	{ "swamp", L"Swamp" }, { "swampthing", L"Swamp Thing" }, { "tutorial", L"Tutorial" },
 	{ "underground", L"Underground" },
+};
+
+/* port: UNEARTHED's maps, in its order: Digsite maps (their files' names in
+digsite_maps) that DIGSITE leaves out. Their display indices stay their
+digsite_maps index's. */
+static char const *const unearthed_maps[] =
+{
+	"abyss", "underground", "ruinedpain", "tutorial", "swampthing",
 };
 
 /* for a map without a description file */
@@ -1196,16 +1206,60 @@ wchar_t const *custom_edition_maps_original_name(
 		custom_edition_maps_globals.original_names[xbox_level];
 }
 
-short custom_edition_maps_digsite_count(
-	void)
+/* a Digsite map's place in UNEARTHED (unearthed_maps), or NONE (DIGSITE's) */
+static short unearthed_entry(
+	short digsite_index)
 {
-	return NUMBER_OF_DIGSITE_MAPS;
+	short entry;
+
+	for (entry = 0; entry < (short)NUMBEROF(unearthed_maps); entry++)
+	{
+		if (!csstrcmp(unearthed_maps[entry], digsite_maps[digsite_index].file))
+			return entry;
+	}
+	return NONE;
+}
+
+/* a Digsite map's place in its list, UNEARTHED's or DIGSITE's (whose maps
+keep digsite_maps' order) */
+static short digsite_entry(
+	short digsite_index,
+	boolean *unearthed)
+{
+	short entry = unearthed_entry(digsite_index);
+	short index;
+
+	*unearthed = entry != NONE;
+	if (*unearthed)
+		return entry;
+	for (index = 0, entry = 0; index < digsite_index; index++)
+	{
+		if (unearthed_entry(index) == NONE)
+			entry++;
+	}
+	return entry;
+}
+
+short custom_edition_maps_digsite_count(
+	boolean unearthed)
+{
+	return unearthed ? (short)NUMBEROF(unearthed_maps) : (short)(NUMBER_OF_DIGSITE_MAPS - NUMBEROF(unearthed_maps));
 }
 
 short custom_edition_maps_digsite_display_index(
-	short index)
+	boolean unearthed,
+	short entry)
 {
-	return index < 0 || index >= NUMBER_OF_DIGSITE_MAPS ? NONE : FIRST_DIGSITE_DISPLAY_INDEX + index;
+	short index;
+
+	for (index = 0; index < NUMBER_OF_DIGSITE_MAPS; index++)
+	{
+		boolean in_unearthed;
+
+		if (digsite_entry(index, &in_unearthed) == entry && in_unearthed == unearthed)
+			return FIRST_DIGSITE_DISPLAY_INDEX + index;
+	}
+	return NONE;
 }
 
 boolean custom_edition_maps_installed(
@@ -1250,8 +1304,11 @@ short custom_edition_maps_entry(
 	{
 		if (globals->digsite[index] == map)
 		{
-			*kind = _custom_edition_maps_kind_digsite;
-			return index;
+			boolean unearthed;
+			short entry = digsite_entry(index, &unearthed);
+
+			*kind = unearthed ? _custom_edition_maps_kind_unearthed : _custom_edition_maps_kind_digsite;
+			return entry;
 		}
 	}
 	for (index = 0; index < globals->listed_count; index++)

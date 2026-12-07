@@ -19,7 +19,7 @@
 > on a Bink decoder adapted from FFmpeg's, LGPL 2.1 or later). The campaign menu's New Game lists SINGLEPLAYER (the campaign's
 > levels) and CUSTOM CAMPAIGNS (the `custom_maps` folder's maps built as
 > singleplayer); the Map screen lists Halo PC's maps (the multi_maps folder's) in
-> MULTIPLAYER, the DIGSITE list and CUSTOM EDITION (see
+> MULTIPLAYER, the UNEARTHED and DIGSITE lists and CUSTOM EDITION (see
 > [Custom Edition Maps](#custom-edition-maps)); the gametype list has
 > STANDARD (the Xbox's built-in gametypes) and CUSTOM (those saved); OpenCE's own built-in gametypes are not listed. Its
 > GitHub Actions build Windows only: each push uploads
@@ -121,7 +121,7 @@ With HIGH-RES HUD on, the campaign (and every Xbox map) draws the weapons' picku
 
 The campaign menu's New Game lists two kinds: **SINGLEPLAYER**, the campaign's levels, and **CUSTOM CAMPAIGNS**, every map of `custom_maps` (or of a Custom Edition install's `maps`) built as a singleplayer scenario, the Digsite maps built so too, played as a campaign level is at the difficulty chosen next (alone, or split screen co-op). Maps built as multiplayer are the Map screen's CUSTOM EDITION, never listed there.
 
-The Map screen's **DIGSITE** list always shows the 16 Digsite maps: Abyss, B20, City, Destructo, Dusk, Indoor, M1 Assault, M1 Defense, M1 Exploration (`m1_exploration_moonbase.map`), Ruined Pain, Space Station, Spasm, Swamp, Swamp Thing, Tutorial and Underground. Put their `.map` files (`abyss.map`, `b20.map`, ... `underground.map`) in a **`digsite_maps`** folder beside `maps`. They are Custom Edition maps, so they need Custom Edition's `bitmaps.map`, `sounds.map` and `loc.map` in `custom_maps` (or in `digsite_maps`): Halo PC's are not the same files. A map that is missing, or that this build cannot load, is listed as "Not installed". Each plays as its file says: a multiplayer one as any multiplayer map; a campaign scenario is played from New Game's CUSTOM CAMPAIGNS (the Map screen lists it but does not host it). `<name>.bmp` and `<name>.txt` beside one give it a picture and a description.
+The Map screen always shows the 16 Digsite maps in two lists: **UNEARTHED** (after MULTIPLAYER) has Abyss, Underground, Ruined Pain, Tutorial and Swamp Thing, and **DIGSITE** the rest: B20, City, Destructo, Dusk, Indoor, M1 Assault, M1 Defense, M1 Exploration (`m1_exploration_moonbase.map`), Space Station, Spasm and Swamp. Put their `.map` files (`abyss.map`, `b20.map`, ... `underground.map`) in a **`digsite_maps`** folder beside `maps`. They are Custom Edition maps, so they need Custom Edition's `bitmaps.map`, `sounds.map` and `loc.map` in `custom_maps` (or in `digsite_maps`): Halo PC's are not the same files. A map that is missing, or that this build cannot load, is listed as "Not installed". Each plays as its file says: a multiplayer one as any multiplayer map; a campaign scenario is played from New Game's CUSTOM CAMPAIGNS (the Map screen lists it but does not host it). `<name>.bmp` and `<name>.txt` beside one give it a picture and a description.
 
 All other Custom Edition multiplayer maps are in **CUSTOM EDITION**, in the map list in Campaign's New Game and on the Map screen of Create Game. On these maps every vehicle and weapon the map places always spawns, whatever the gametype: its vehicle sets and MAP WEAPONS setting, and the map's own per-gametype spawn flags, are not applied (a weapon set still swaps weapons, but never removes one).
 

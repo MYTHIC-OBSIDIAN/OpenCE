@@ -41,7 +41,7 @@ static void trim_separators(char *path){size_t n=strlen(path);while (n>1&&(path[
 then mcc_maps'): 2 and 1 */
 static short custom_edition_maps_count(boolean campaign){return campaign?2:3;}
 /* 4 Digsite maps; digsite_maps' MCC multiplayer maps: 1 */
-static short custom_edition_maps_digsite_count(void){return 4;}
+static short custom_edition_maps_digsite_count(boolean unearthed){return unearthed ? 0 : 4;}
 static short mcc_maps_digsite_index(short row,boolean campaign){return !campaign&&row==0?12:NONE;}
 static short mcc_maps_listed_index(short row,boolean campaign)
 {

@@ -481,8 +481,8 @@ static const struct config_setting config_settings[] =
 		"put them and Custom Edition's bitmaps.map, sounds.map and loc.map in\n"
 		"the custom_maps folder beside the maps folder; the map lists show Halo\n"
 		"PC's maps (the multi_maps folder's) in MULTIPLAYER, not the Xbox's, the\n"
-		"Digsite maps in DIGSITE and the rest in CUSTOM\n"
-		"EDITION. Their tags are checked\n"
+		"Digsite maps in UNEARTHED and DIGSITE and the rest in\n"
+		"CUSTOM EDITION. Their tags are checked\n"
 		"as the game's own maps' are before they run; false refuses them\n"
 		"(docs/custom_edition_caches.md)." },
 	{ "display.viewmodel_shield", _config_boolean, "false", "HALO_VIEWMODEL_SHIELD", _environment_value, _platform_all,

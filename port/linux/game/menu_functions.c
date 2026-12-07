@@ -1030,9 +1030,10 @@ custom_maps, digsite_maps and mcc_maps), or the Map screen's MULTIPLAYER maps (t
 Halo PC maps of the multi_maps folder: Gearbox's six, and Halo PC's versions
 of the Xbox's, each followed by the Xbox's own of it put in multi_maps as
 <name>_xbox.map, "<name> (Classic)"; the maps folder's are not listed),
-DIGSITE (the Digsite maps, a fixed list, then the digsite_maps folder's MCC
-multiplayer maps; a Digsite map played as its file's scenario
-type says) or CUSTOM EDITION maps (the other Custom Edition multiplayer maps
+UNEARTHED (five of the Digsite maps, a fixed list: custom_edition_maps.c's
+unearthed_maps), DIGSITE (the other Digsite maps, a fixed list, then the
+digsite_maps folder's MCC multiplayer maps; a Digsite map, in either,
+played as its file's scenario type says) or CUSTOM EDITION maps (the other Custom Edition multiplayer maps
 of the custom_maps folder: custom_edition_maps.c; then the MCC multiplayer
 maps of custom_maps and mcc_maps)
 (port_settings.MAP_KIND_CHOOSER), then the kind's rows, scrolling as
@@ -1045,6 +1046,8 @@ enum
 {
 	MAP_KIND_SINGLEPLAYER,
 	MAP_KIND_MULTIPLAYER,
+	/* port: five of the Digsite maps (custom_edition_maps.c) */
+	MAP_KIND_UNEARTHED,
 	MAP_KIND_DIGSITE,
 	MAP_KIND_CUSTOM_MULTIPLAYER,
 	MAP_KIND_CUSTOM_CAMPAIGN,
@@ -1241,7 +1244,7 @@ static short custom_mcc_index(short kind, short entry)
 
 	if (kind == MAP_KIND_DIGSITE)
 	{
-		short digsite_count = custom_edition_maps_digsite_count();
+		short digsite_count = custom_edition_maps_digsite_count(FALSE);
 
 		return entry >= digsite_count ? mcc_maps_digsite_index((short)(entry - digsite_count), FALSE) : NONE;
 	}
@@ -1256,12 +1259,21 @@ static void digsite_map_text(short map, wchar_t *text)
 {
 	short mcc = custom_mcc_index(MAP_KIND_DIGSITE, map);
 	wchar_t const *name = mcc != NONE ? mcc_maps_name(mcc) :
-		custom_edition_maps_name(custom_edition_maps_digsite_display_index(map));
+		custom_edition_maps_name(custom_edition_maps_digsite_display_index(FALSE, map));
 
 	ustrncpy(text, name ? name : L"", ROW_TEXT_LENGTH - 1);
 	text[ROW_TEXT_LENGTH - 1] = 0;
 	if (mcc != NONE)
 		mcc_menu_text_row(text);
+}
+
+/* UNEARTHED's entry's name: a Digsite map's */
+static void unearthed_map_text(short map, wchar_t *text)
+{
+	wchar_t const *name = custom_edition_maps_name(custom_edition_maps_digsite_display_index(TRUE, map));
+
+	ustrncpy(text, name ? name : L"", ROW_TEXT_LENGTH - 1);
+	text[ROW_TEXT_LENGTH - 1] = 0;
 }
 
 /* a Custom Edition map's name (the menus find its name, picture and
@@ -1296,6 +1308,8 @@ static void (*map_kind_text(short kind))(short entry, wchar_t *text)
 	{
 	case MAP_KIND_MULTIPLAYER:
 		return multiplayer_map_text;
+	case MAP_KIND_UNEARTHED:
+		return unearthed_map_text;
 	case MAP_KIND_DIGSITE:
 		return digsite_map_text;
 	case MAP_KIND_CUSTOM_CAMPAIGN:
@@ -1386,8 +1400,10 @@ static short map_kind_count(short kind, short multiplayer_map_count)
 	case MAP_KIND_MULTIPLAYER:
 		return multiplayer_entry_count(multiplayer_map_count);
 	/* (and the MCC maps after: custom_mcc_index) */
+	case MAP_KIND_UNEARTHED:
+		return custom_edition_maps_digsite_count(TRUE);
 	case MAP_KIND_DIGSITE:
-		return custom_edition_maps_digsite_count() + mcc_maps_digsite_count(FALSE);
+		return custom_edition_maps_digsite_count(FALSE) + mcc_maps_digsite_count(FALSE);
 	case MAP_KIND_CUSTOM_CAMPAIGN:
 		return custom_edition_maps_count(TRUE) + mcc_maps_listed_count(TRUE);
 	default:
@@ -1408,8 +1424,10 @@ static short map_kind_display_index(short kind, short entry)
 	{
 	case MAP_KIND_MULTIPLAYER:
 		return multiplayer_entry_display_index(entry);
+	case MAP_KIND_UNEARTHED:
+		return custom_edition_maps_digsite_display_index(TRUE, entry);
 	case MAP_KIND_DIGSITE:
-		return custom_edition_maps_digsite_display_index(entry);
+		return custom_edition_maps_digsite_display_index(FALSE, entry);
 	case MAP_KIND_CUSTOM_MULTIPLAYER:
 		return custom_edition_maps_display_index_of(FALSE, entry);
 	case MAP_KIND_CUSTOM_CAMPAIGN:
@@ -1460,7 +1478,8 @@ static short map_kind_of_level_index(short level_index, short *kind)
 		entry = custom_edition_maps_multiplayer_entry_of(entry, NONE);
 		return entry != NONE ? entry : 0;
 	}
-	*kind = part == _custom_edition_maps_kind_digsite ? MAP_KIND_DIGSITE : MAP_KIND_CUSTOM_MULTIPLAYER;
+	*kind = part == _custom_edition_maps_kind_digsite ? MAP_KIND_DIGSITE :
+		part == _custom_edition_maps_kind_unearthed ? MAP_KIND_UNEARTHED : MAP_KIND_CUSTOM_MULTIPLAYER;
 	return entry;
 }
 
@@ -4171,7 +4190,7 @@ static boolean map_list_choose(struct widget_instance *list, boolean *widget_del
 			return ui_widget_port_mcc_multiplayer_map_choose(mcc_maps_level_name(mcc));
 	}
 	/* (a Digsite map not installed) */
-	if (map_list.kind == MAP_KIND_DIGSITE &&
+	if ((map_list.kind == MAP_KIND_DIGSITE || map_list.kind == MAP_KIND_UNEARTHED) &&
 		!custom_edition_maps_installed(map_kind_display_index(map_list.kind, chosen)))
 	{
 		return campaign_fail();
