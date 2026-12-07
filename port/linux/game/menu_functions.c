@@ -4067,13 +4067,13 @@ static boolean mcc_cooperative_start(struct widget_instance *list, char const *l
 	return ui_widget_port_open(list, LOBBY_NAME, widget_deleted);
 }
 
-/* "mp level list initialize": on the multiplayer map used last */
+/* "mp level list initialize": port: always on MULTIPLAYER, on the multiplayer
+map used last when it is one of MULTIPLAYER's, else its first */
 static boolean map_list_initialize(struct widget_instance *list)
 {
 	char const *const *names;
 	short last_used = 0;
-	short previous_kind = map_list.kind;
-	short previous_entry = map_list.step == MAP_STEP_DIFFICULTIES ? map_list.level : map_list.chosen;
+	short last_used_kind;
 
 	map_list.hosting = global_network_game_server_get() != NULL && !network_game_is_splitscreen_local();
 	/* (SINGLEPLAYER and CUSTOM CAMPAIGNS, network co-op, only as
@@ -4084,22 +4084,13 @@ static boolean map_list_initialize(struct widget_instance *list)
 	mcc_maps_rescan();
 	custom_edition_maps_look_again();
 	map_list.map_count = ui_widget_port_multiplayer_maps(&names, &last_used);
-	/* (a Custom Edition map's kind, when it was one) */
-	last_used = map_kind_of_level_index(last_used, &map_list.kind);
+	/* (a map of another list used last: MULTIPLAYER's first) */
+	last_used = map_kind_of_level_index(last_used, &last_used_kind);
+	if (last_used_kind != MAP_KIND_MULTIPLAYER)
+		last_used = 0;
+	map_list.kind = MAP_KIND_MULTIPLAYER;
 	map_kind_set(list, map_list.kind);
 	map_step_open(list, MAP_STEP_MAPS, last_used);
-	/* (an MCC map again, when the list was left on one: the multiplayer
-	maps used last do not hold them. CUSTOM CAMPAIGNS only hosting over the
-	network.) */
-	if ((previous_kind == MAP_KIND_CUSTOM_MULTIPLAYER || previous_kind == MAP_KIND_DIGSITE ||
-		(previous_kind == MAP_KIND_CUSTOM_CAMPAIGN && map_list.campaigns)) &&
-		previous_entry < map_kind_count(previous_kind, map_list.map_count) &&
-		custom_mcc_index(previous_kind, previous_entry) != NONE)
-	{
-		map_list.kind = previous_kind;
-		map_kind_set(list, previous_kind);
-		map_step_open(list, MAP_STEP_MAPS, previous_entry);
-	}
 	return TRUE;
 }
 
