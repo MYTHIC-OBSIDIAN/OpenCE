@@ -4288,8 +4288,9 @@ void game_variant_options_default(
 	options->radar_players = variant &&
 		!TEST_FLAG(variant->universal_variant.flags, _game_variant_draw_object_in_motion_sensor_bit) ?
 		_radar_players_none : _radar_players_all;
-	options->vehicle_set[0] = options->vehicle_set[1] =
-		variant ? (byte)variant->universal_variant.vehicle_set : 0;
+	/* port: each side's vehicles the map's own (DEFAULT), whatever set the
+	gametype was made with (the stock gametypes' warthogs) */
+	options->vehicle_set[0] = options->vehicle_set[1] = _game_engine_vehicles_default;
 
 	return;
 }
