@@ -1030,7 +1030,7 @@ custom_maps, digsite_maps and mcc_maps), or the Map screen's MULTIPLAYER maps (t
 Halo PC maps of the multi_maps folder: Gearbox's six, and Halo PC's versions
 of the Xbox's, each followed by the Xbox's own of it put in multi_maps as
 <name>_xbox.map, "<name> (Classic)"; the maps folder's are not listed),
-UNEARTHED (five of the Digsite maps, a fixed list: custom_edition_maps.c's
+UNEARTHED (six of the Digsite maps, a fixed list: custom_edition_maps.c's
 unearthed_maps), DIGSITE (the other Digsite maps, a fixed list, then the
 digsite_maps folder's MCC multiplayer maps; a Digsite map, in either,
 played as its file's scenario type says) or CUSTOM EDITION maps (the other Custom Edition multiplayer maps
@@ -1046,7 +1046,7 @@ enum
 {
 	MAP_KIND_SINGLEPLAYER,
 	MAP_KIND_MULTIPLAYER,
-	/* port: five of the Digsite maps (custom_edition_maps.c) */
+	/* port: six of the Digsite maps (custom_edition_maps.c) */
 	MAP_KIND_UNEARTHED,
 	MAP_KIND_DIGSITE,
 	MAP_KIND_CUSTOM_MULTIPLAYER,

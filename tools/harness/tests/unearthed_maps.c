@@ -29,7 +29,8 @@ static char const *entry_file(boolean unearthed, short entry)
 int main(int argc, char **argv)
 {
 	char const *case_name = argv[1];
-	static char const *const unearthed_order[] = { "abyss", "underground", "ruinedpain", "tutorial", "swampthing" };
+	static char const *const unearthed_order[] = { "abyss", "underground", "ruinedpain", "tutorial", "swampthing",
+		"anxiety" };
 	static char const *const digsite_order[] = { "b20", "city", "destructo", "dusk", "indoor", "m1_assault",
 		"m1_defense", "m1_exploration_moonbase", "spacestation", "spasm", "swamp" };
 	short entry;
@@ -37,10 +38,14 @@ int main(int argc, char **argv)
 	(void)argc;
 	CASE("unearthed")
 	{
-		CHECK(custom_edition_maps_digsite_count(TRUE) == 5, "UNEARTHED has %d maps", custom_edition_maps_digsite_count(TRUE));
-		for (entry = 0; entry < 5; entry++)
+		CHECK(custom_edition_maps_digsite_count(TRUE) == 6, "UNEARTHED has %d maps", custom_edition_maps_digsite_count(TRUE));
+		for (entry = 0; entry < 6; entry++)
 			CHECK(!strcmp(entry_file(TRUE, entry), unearthed_order[entry]), "UNEARTHED's %d is %s", entry, entry_file(TRUE, entry));
-		CHECK(custom_edition_maps_digsite_display_index(TRUE, 5) == NONE, "UNEARTHED has a map past its five");
+		CHECK(custom_edition_maps_digsite_display_index(TRUE, 6) == NONE, "UNEARTHED has a map past its six");
+		/* (the maps before Anxiety keep their display indices) */
+		CHECK(custom_edition_maps_digsite_display_index(TRUE, 0) == FIRST_DIGSITE_DISPLAY_INDEX &&
+			custom_edition_maps_digsite_display_index(FALSE, 10) == FIRST_DIGSITE_DISPLAY_INDEX + 12,
+			"a Digsite map's display index moved");
 	}
 	CASE("digsite")
 	{

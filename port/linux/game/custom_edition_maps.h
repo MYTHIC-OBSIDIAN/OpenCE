@@ -22,7 +22,7 @@ ui_widget.c ask this file for their names, descriptions and pictures.
 
 The map lists (port/linux/game/menu_functions.c) show the Halo PC maps of
 the multi_maps folder (Gearbox's six, and Halo PC's versions of the Xbox's)
-as MULTIPLAYER, the Xbox's own not at all, five of the Digsite maps as
+as MULTIPLAYER, the Xbox's own not at all, six of the Digsite maps as
 UNEARTHED and the rest as DIGSITE, and the other CE multiplayer maps as
 CUSTOM EDITION.
 */

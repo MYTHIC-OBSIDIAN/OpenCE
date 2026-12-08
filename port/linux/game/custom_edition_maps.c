@@ -36,8 +36,8 @@ its own six, Gearbox's Danger Canyon, Death Island, Gephyrophobia, Ice
 Fields, Infinity and Timberland, and its versions of the Xbox's, with Halo
 PC's bitmaps.map and sounds.map beside them) first in the map lists'
 MULTIPLAYER, by their names (the Xbox's own multiplayer maps are not listed), and a fixed list of the Digsite maps
-(digsite_maps) in their UNEARTHED (Abyss, Underground, Ruined Pain, Tutorial
-and Swamp Thing: unearthed_maps) and DIGSITE (the rest); CUSTOM EDITION
+(digsite_maps) in their UNEARTHED (Abyss, Underground, Ruined Pain, Tutorial,
+Swamp Thing and Anxiety: unearthed_maps) and DIGSITE (the rest); CUSTOM EDITION
 leaves them out. A map of
 multi_maps plays from there whatever other folder has one of its name; the
 Digsite maps are looked for first in digsite_maps, then in the folders of
@@ -123,7 +123,7 @@ the lobby's is 139x113), and the unknown level's frame
 /* the Digsite maps' display indices, after the CE campaigns' and below
 ui_widget.c's spinner descriptions' (0x7000) */
 #define FIRST_DIGSITE_DISPLAY_INDEX 0x6800
-#define NUMBER_OF_DIGSITE_MAPS 16
+#define NUMBER_OF_DIGSITE_MAPS 17
 
 /* the PC menus' map descriptions (menu_tags.c's copy of ui.map's), where
 Halo PC's own maps follow the Xbox's 13 in stock_maps' order */
@@ -241,8 +241,9 @@ static struct
 };
 typedef char verify_number_of_original_maps[NUMBEROF(xbox_maps) == NUMBER_OF_ORIGINAL_MAPS ? 1 : -1];
 
-/* the Digsite maps, in the DIGSITE list's order: their files' names (without
-.map) and their menu names */
+/* the Digsite maps, in the DIGSITE list's order (then Anxiety, added later,
+UNEARTHED's): their files' names (without .map) and their menu names. A
+map's place here is its display index's, so a new one goes on the end. */
 static struct
 {
 	char const *file;
@@ -254,7 +255,7 @@ static struct
 	{ "m1_defense", L"M1 Defense" }, { "m1_exploration_moonbase", L"M1 Exploration" },
 	{ "ruinedpain", L"Ruined Pain" }, { "spacestation", L"Space Station" }, { "spasm", L"Spasm" },
 	{ "swamp", L"Swamp" }, { "swampthing", L"Swamp Thing" }, { "tutorial", L"Tutorial" },
-	{ "underground", L"Underground" },
+	{ "underground", L"Underground" }, { "anxiety", L"Anxiety" },
 };
 
 /* port: UNEARTHED's maps, in its order: Digsite maps (their files' names in
@@ -262,7 +263,7 @@ digsite_maps) that DIGSITE leaves out. Their display indices stay their
 digsite_maps index's. */
 static char const *const unearthed_maps[] =
 {
-	"abyss", "underground", "ruinedpain", "tutorial", "swampthing",
+	"abyss", "underground", "ruinedpain", "tutorial", "swampthing", "anxiety",
 };
 
 /* for a map without a description file */
