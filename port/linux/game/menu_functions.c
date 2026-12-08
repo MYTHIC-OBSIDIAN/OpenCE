@@ -4472,6 +4472,9 @@ VOTING), PASSWORD's and MAP SHARING's (its help_strings, tools/port_settings.py)
 #define MAP_SHARE_OPTIONS_HELP 15
 /* (LISTING's PUBLIC on a machine with a publisher key: server_master.c) */
 #define SERVER_LISTING_PUBLISHER_HELP 16
+/* MAXIMUM PLAYERS' help, the first of one for each of maximum_players: the
+most the game takes, as network.max_players holds it (16 by default) */
+#define MAXIMUM_PLAYERS_HELP 17
 
 /* whether this machine has a publisher key (read as Server Setup opens) */
 static boolean server_settings_publisher;
@@ -4588,6 +4591,18 @@ static void server_settings_update(struct widget_instance *list)
 			(*index)--;
 		if (spinner)
 			spinner->parameters.list.selected_index = *index;
+	}
+	/* (MAXIMUM PLAYERS' help: the most it offers) */
+	{
+		struct widget_instance *help = list->parameters.list.extended_description;
+		short most;
+		long limit = hosting_cooperative() ? COOPERATIVE_DEFAULT_PLAYERS : network_maximum_players();
+
+		for (most = NUMBEROF(maximum_players) - 1; most > 0 && maximum_players[most] > limit; most--)
+		{
+		}
+		if (help && list->focused_child && list->focused_child == named(list, "op_max_players", 0))
+			help->parameters.text_box.string_list_index = (short)(MAXIMUM_PLAYERS_HELP + most);
 	}
 	/* (co-op: two players, which MAX PLAYERS shows and keeps) */
 	if (hosting_cooperative())

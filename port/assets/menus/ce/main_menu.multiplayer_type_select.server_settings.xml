@@ -169,7 +169,7 @@
 	<strings name="main_menu/multiplayer_type_select/server_settings/help_strings">
 		<string text=""/>
 		<string text="The name the game shows in the lists of games.\nEnter changes it."/>
-		<string text="The most players the game takes (up to 128)."/>
+		<string text="The most players the game takes (up to 16)."/>
 		<string text="Players join this game by its invite link, or your\nDiscord invite. Enter copies the link again."/>
 		<string text="The gametype and its rules, for this game."/>
 		<string text="Lives, health, shields and respawning, for this game."/>
@@ -184,6 +184,17 @@
 		<string text="Players from the Server Browser must type it to\njoin (an invite link needs none). Enter sets it."/>
 		<string text="Sending players who join without the game's\nCustom Edition map the map, and how fast."/>
 		<string text="Listed for everyone through the brokers, and on\nthe master servers with your publisher key."/>
+		<string text="The most players the game takes (up to 2)."/>
+		<string text="The most players the game takes (up to 4)."/>
+		<string text="The most players the game takes (up to 8)."/>
+		<string text="The most players the game takes (up to 12)."/>
+		<string text="The most players the game takes (up to 16)."/>
+		<string text="The most players the game takes (up to 24)."/>
+		<string text="The most players the game takes (up to 32)."/>
+		<string text="The most players the game takes (up to 48)."/>
+		<string text="The most players the game takes (up to 64)."/>
+		<string text="The most players the game takes (up to 96)."/>
+		<string text="The most players the game takes (up to 128)."/>
 	</strings>
 	<widget name="main_menu/multiplayer_type_select/server_settings/coop_options/coop_options_screen" width="640" height="480" flags="pass_unhandled_to_focused_child" bitmap="bitmaps/gradient">
 		<child widget="main_menu/multiplayer_type_select/server_settings/coop_options/header_coop_options"/>

@@ -1680,7 +1680,7 @@ def _server_settings() -> list:
     extra += _strings(f"{base}/help_strings", [
         "",
         "The name the game shows in the lists of games.\\nEnter changes it.",
-        "The most players the game takes (up to 128).",
+        "The most players the game takes (up to 16).",
         "Players join this game by its invite link, or your\\nDiscord invite. Enter copies the link again.",
         "The gametype and its rules, for this game.",
         "Lives, health, shields and respawning, for this game.",
@@ -1700,6 +1700,10 @@ def _server_settings() -> list:
         # (LISTING's PUBLIC, on a machine with a publisher key: menu_functions.c's
         # server_settings_update)
         "Listed for everyone through the brokers, and on\\nthe master servers with your publisher key.",
+        # (MAXIMUM PLAYERS', by the most network.max_players lets it offer,
+        # one for each of MAXIMUM_PLAYERS: menu_functions.c's
+        # MAXIMUM_PLAYERS_HELP)
+        *(f"The most players the game takes (up to {players})." for players in MAXIMUM_PLAYERS),
     ])
     lines = _screen(base, spec, rows, ["server settings update"],
                     ['<on event="created" run="server settings init"/>'], extra)
