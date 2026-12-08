@@ -366,6 +366,42 @@
      "sequence": 1
     }
    ]
+  },
+  {
+   "name": "ce_hud_reticles__12",
+   "tag": "ui\\hud\\bitmaps\\combined\\hud_reticles",
+   "bitmap": 12,
+   "width": 64,
+   "height": 64,
+   "scale": 8,
+   "format": "a8r8g8b8",
+   "ce_only": true,
+   "size": 16384,
+   "crc": 2831607766,
+   "cells": [
+    {
+     "svg": "pc_weapons__hud_reticles__12.svg",
+     "kind": "alpha"
+    }
+   ]
+  },
+  {
+   "name": "ce_hud_reticles__13",
+   "tag": "ui\\hud\\bitmaps\\combined\\hud_reticles",
+   "bitmap": 13,
+   "width": 64,
+   "height": 64,
+   "scale": 8,
+   "format": "a8r8g8b8",
+   "ce_only": true,
+   "size": 16384,
+   "crc": 3213345147,
+   "cells": [
+    {
+     "svg": "pc_weapons__hud_reticles__13.svg",
+     "kind": "alpha"
+    }
+   ]
   }
  ]
 }

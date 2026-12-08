@@ -70,6 +70,10 @@ def build_asset(entry, sources):
 def build():
     sources = {entry['name']: entry for entry in json.loads(LAYOUT.read_text())['assets']}
     for entry in json.loads(RECIPE.read_text())['assets']:
+        # (the reticles of Halo PC's own weapons are drawn from redraws of
+        # their own: tools/pc_weapon_reticles.py)
+        if 'from' not in entry:
+            continue
         image = build_asset(entry, sources)
         Image.fromarray(image, 'RGBA').save(ASSETS / (entry['name'] + '.png'), optimize=True)
         print(f"{entry['name']}.png: {image.shape[1]}x{image.shape[0]}")
