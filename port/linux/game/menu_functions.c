@@ -2315,11 +2315,13 @@ static boolean ok_picture_xbox(void)
 	return !strcmp(config_string("display.intro"), "xbox");
 }
 
-/* "port profile ok picture" (the list's, after the Xbox's description
-update, which leaves the picture be on its buttons): OK's picture while the
-button bar's OK has the focus, and the row's before it back after. (The
-picture cannot see the list: an extended description has no parent.) */
-static void profile_ok_picture(struct widget_instance *list)
+/* (CHANGE NAME's, CONTROLS SETUP's and NETWORK SETUP's pictures: the
+Xbox's with PLATFORM "xbox", Halo PC's else; either back when PLATFORM
+changes). The list's "port profile ok picture" and the picture's own "port
+gamepad layout preview" both choose, so that the picture is drawn with the
+platform's whichever ran last (the pause menu's SETTINGS showed Halo PC's
+CONTROLS SETUP picture with PLATFORM "xbox") */
+static void profile_platform_picture(struct widget_instance *picture)
 {
 	/* (the rows' pictures of which there are two: Halo PC's frame, the
 	Xbox's) */
@@ -2329,6 +2331,34 @@ static void profile_ok_picture(struct widget_instance *list)
 		{ PROFILE_CONTROLS_FRAME, PROFILE_XBOX_CONTROLS_FRAME },
 		{ PROFILE_NETWORK_FRAME, PROFILE_XBOX_NETWORK_FRAME },
 	};
+	boolean xbox_platform = ok_picture_xbox();
+	short index;
+
+	for (index = 0; index < (short)NUMBEROF(profile_pictures); index++)
+	{
+		if (picture->animation.current_frame_index == profile_pictures[index][!xbox_platform])
+		{
+			static short logged = NONE;
+
+			picture->animation.current_frame_index = profile_pictures[index][xbox_platform];
+			/* (once for each picture chosen, in a row) */
+			if (logged != picture->animation.current_frame_index)
+			{
+				logged = picture->animation.current_frame_index;
+				platform_log("menus: Settings' picture %d drawn as %d (PLATFORM %s)",
+					(int)profile_pictures[index][!xbox_platform], (int)logged, xbox_platform ? "xbox" : "pc");
+			}
+			return;
+		}
+	}
+}
+
+/* "port profile ok picture" (the list's, after the Xbox's description
+update, which leaves the picture be on its buttons): OK's picture while the
+button bar's OK has the focus, and the row's before it back after. (The
+picture cannot see the list: an extended description has no parent.) */
+static void profile_ok_picture(struct widget_instance *list)
+{
 	static short row_frame = 0;
 	struct widget_instance *bar = list->focused_child;
 	struct widget_instance *picture = named(list->parameters.list.extended_description,
@@ -2337,21 +2367,12 @@ static void profile_ok_picture(struct widget_instance *list)
 		!strcmp(bar->focused_child->name, "profile_edit_button_ok");
 	boolean xbox_platform = ok_picture_xbox();
 	short ok_frame = xbox_platform ? PROFILE_XBOX_OK_FRAME : PROFILE_OK_FRAME;
-	short frame, index;
+	short frame;
 
 	if (!picture)
 		return;
+	profile_platform_picture(picture);
 	frame = picture->animation.current_frame_index;
-	/* (CHANGE NAME's and CONTROLS SETUP's pictures: the Xbox's with
-	PLATFORM "xbox", Halo PC's else; either back when PLATFORM changes) */
-	for (index = 0; index < (short)NUMBEROF(profile_pictures); index++)
-	{
-		if (frame == profile_pictures[index][!xbox_platform])
-		{
-			frame = picture->animation.current_frame_index = profile_pictures[index][xbox_platform];
-			break;
-		}
-	}
 	if (on_ok && frame != ok_frame)
 	{
 		if (frame != PROFILE_OK_FRAME && frame != PROFILE_XBOX_OK_FRAME)
@@ -2460,8 +2481,12 @@ of which the Xbox has no picture, keeps the row's */
 static void profile_gamepad_layout(struct widget_instance *picture)
 {
 	struct player_profile *profile = player_ui_get_edit_player_profile();
-	short frame = picture->animation.current_frame_index;
-	boolean gamepads = frame == PROFILE_GAMEPAD_FRAME || frame == PROFILE_PC_GAMEPAD_FRAME ||
+	short frame;
+	boolean gamepads;
+
+	profile_platform_picture(picture);
+	frame = picture->animation.current_frame_index;
+	gamepads = frame == PROFILE_GAMEPAD_FRAME || frame == PROFILE_PC_GAMEPAD_FRAME ||
 		(frame >= PROFILE_FIRST_LAYOUT_FRAME && frame < PROFILE_FIRST_LAYOUT_FRAME + PROFILE_LAYOUT_FRAMES);
 
 	/* (PLATFORM "pc": Halo PC's picture, whatever the button settings) */
