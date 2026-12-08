@@ -108,7 +108,7 @@ def main() -> None:
             raise SystemExit(f"bitmap {bitmap}: {ce['width']}x{ce['height']} and {pc['width']}x{pc['height']}, "
                              "not the stock 64 and 256")
         image = render(ASSETS / "svg" / svg)
-        cell = {"svg": svg, "kind": "alpha"}
+        cell = {"svg": svg, "kind": "alpha", "to": [0, 0, 64, 64]}
         ce_name, pc_name = f"ce_hud_reticles__{bitmap}", f"pc_hud_reticles__{bitmap}"
         ce_entry = dict(name=ce_name, tag=TAG, bitmap=bitmap, width=64, height=64, scale=TEXTURE // 64,
                         format="a8r8g8b8", ce_only=True, size=ce["size"], crc=ce["crc"], cells=[cell])

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="212" height="32" viewBox="0 0 212 32">
+<!-- Custom Edition's hud_ammo_alphas, sequence 0 (a bar rising at its right
+end into a fin): a hand-made vector redraw in the stock sheet's texels, its
+corners and curve fitted to the shape (tools/ce_hud_assets.py places it) -->
+<path d="M182.14 1.63L204.7 1.63L209.18 4.63L196.76 29.5L3.46 29.5Q1.46 29.5 1.46 27.5L1.46 24.57Q1.46 22.57 3.46 22.57L120.24 22.57C158.32 22.36 169.67 14.41 182.14 1.63Z" fill="#fff"/>
+</svg>

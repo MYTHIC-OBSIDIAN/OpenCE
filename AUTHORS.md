@@ -11,9 +11,11 @@
   reference photos by Aerocatia. The corrected rocket/sniper reticles and
   sniper zoom labels (2x, 10x) use artwork supplied by the project owner
   (`port/assets/hud/corrections`); original artist attribution is unverified.
-  The fuel rod gun's reticles: vector redraws made for this project with
-  Claude, fitted to the shapes of Halo PC's
-  (`port/assets/hud/svg/pc_weapons__hud_reticles__*.svg`).
+  The fuel rod gun's reticles, and two of Custom Edition's ammo pictures
+  the Xbox's sheet draws otherwise or not at all: vector redraws made for
+  this project with Claude, fitted to the shapes of Halo PC's
+  (`port/assets/hud/svg/pc_weapons__hud_reticles__*.svg`,
+  `port/assets/hud/svg/ce__hud_ammo_alphas__*.svg`).
 - **The menus' mouse cursor** (the blue arrow the menus show for the
   mouse): by pugzysixtyfour (`port/assets/cursor`; `tools/achievements/cursor.cur`
   is made from it).

@@ -381,7 +381,13 @@
    "cells": [
     {
      "svg": "pc_weapons__hud_reticles__12.svg",
-     "kind": "alpha"
+     "kind": "alpha",
+     "to": [
+      0,
+      0,
+      64,
+      64
+     ]
     }
    ]
   },
@@ -399,7 +405,152 @@
    "cells": [
     {
      "svg": "pc_weapons__hud_reticles__13.svg",
-     "kind": "alpha"
+     "kind": "alpha",
+     "to": [
+      0,
+      0,
+      64,
+      64
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ce_hud_ammo_alphas",
+   "tag": "ui\\hud\\bitmaps\\combined\\hud_ammo_alphas",
+   "bitmap": 0,
+   "scale": 4,
+   "format": "a8r8g8b8",
+   "ce_only": true,
+   "width": 512,
+   "height": 512,
+   "size": 1048576,
+   "crc": 2672369332,
+   "cells": [
+    {
+     "svg": "ce__hud_ammo_alphas__0.svg",
+     "kind": "alpha",
+     "to": [
+      0,
+      121,
+      212,
+      153
+     ]
+    },
+    {
+     "svg": "ce__hud_ammo_alphas__8.svg",
+     "kind": "alpha",
+     "to": [
+      0,
+      152,
+      260,
+      172
+     ]
+    },
+    {
+     "source": "hud_ammo_alphas__1",
+     "from": [
+      0,
+      4,
+      890,
+      200
+     ],
+     "to": [
+      1.01,
+      2.04,
+      225.41,
+      51.24
+     ]
+    },
+    {
+     "source": "hud_ammo_alphas__2",
+     "from": [
+      0,
+      0,
+      856,
+      128
+     ],
+     "to": [
+      268.14,
+      54.06,
+      470.48,
+      84.73
+     ]
+    },
+    {
+     "source": "hud_ammo_alphas__3",
+     "from": [
+      0,
+      0,
+      824,
+      88
+     ],
+     "to": [
+      209.97,
+      122.05,
+      415.87,
+      144.79
+     ]
+    },
+    {
+     "source": "hud_ammo_alphas__4",
+     "from": [
+      1,
+      0,
+      868,
+      119
+     ],
+     "to": [
+      216.0,
+      89.02,
+      434.6,
+      119.95
+     ]
+    },
+    {
+     "source": "hud_ammo_alphas__5",
+     "from": [
+      0,
+      0,
+      847,
+      117
+     ],
+     "to": [
+      2.0,
+      89.02,
+      214.42,
+      119.48
+     ]
+    },
+    {
+     "source": "hud_ammo_alphas__6",
+     "from": [
+      0,
+      0,
+      841,
+      160
+     ],
+     "to": [
+      245.8,
+      1.05,
+      429.21,
+      40.98
+     ]
+    },
+    {
+     "source": "hud_ammo_alphas__7",
+     "from": [
+      1,
+      0,
+      875,
+      128
+     ],
+     "to": [
+      1.0,
+      54.0,
+      220.0,
+      87.0
+     ]
     }
    ]
   }

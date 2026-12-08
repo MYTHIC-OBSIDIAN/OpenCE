@@ -1,4 +1,6 @@
-"""Pack existing OpenCE redraws into CE sprite rectangles.
+"""Pack existing OpenCE redraws into CE sprite rectangles (and draw the
+CE sprites the Xbox's sheets have not got from redraws of their own,
+port/assets/hud/svg).
 
 The committed recipe contains coordinates only. Build needs no game data:
     python tools/ce_hud_assets.py build
@@ -22,6 +24,18 @@ def build_asset(entry):
         return Image.fromarray(pack_supplied_cells(entry, {}))
     image = Image.new('RGBA', (entry['width'] * entry['scale'], entry['height'] * entry['scale']))
     for cell in entry['cells']:
+        # (a hand-made redraw of a CE sprite the Xbox's sheet draws otherwise
+        # or not at all, in the sheet's texels: drawn at the atlas's scale
+        # where its sprite is, premultiplied white as the reticles are)
+        if 'svg' in cell:
+            from hud_assets import recipe, render_svg
+            rendered = Image.fromarray(recipe(render_svg(ASSETS / 'svg' / cell['svg'], entry['scale']), 'alpha'))
+            left, top = [round(v * entry['scale']) for v in cell['to'][:2]]
+            if not 0 <= left < image.width or not 0 <= top < image.height:
+                raise ValueError('redraw outside CE atlas')
+            image.alpha_composite(rendered.crop((0, 0, min(rendered.width, image.width - left),
+                                                 min(rendered.height, image.height - top))), (left, top))
+            continue
         with Image.open(ASSETS / (cell['source'] + '.png')) as source:
             l, t, r, b = cell['from']
             if not 0 <= l < r <= source.width or not 0 <= t < b <= source.height:

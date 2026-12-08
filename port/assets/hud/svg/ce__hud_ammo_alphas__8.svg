@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="20" viewBox="0 0 260 20">
+<!-- Custom Edition's hud_ammo_alphas, sequence 8 (a slanted grey bar, which
+the Xbox's sheet has not got): a hand-made vector redraw in the stock
+sheet's texels, fitted to the shape (tools/ce_hud_assets.py places it) -->
+<path d="M6.307 1.721L186.774 1.721L182.542 9.709L2.574 9.709Z" fill="#fff" fill-opacity="0.652"/>
+</svg>

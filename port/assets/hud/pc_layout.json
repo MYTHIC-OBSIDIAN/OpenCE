@@ -5,7 +5,7 @@
   {"name": "pc_hud_ammo_meters", "from": "hud_ammo_meters__0", "tag": "ui\\hud\\bitmaps\\combined\\hud_ammo_meters", "bitmap": 0, "width": 1024, "height": 512, "scale": 2, "crc": 0, "halo_pc_only": true, "coverage": true, "point_threshold": true},
   {"name": "pc_hud_counter_numbers", "from": "hud_counter_numbers__0", "tag": "ui\\hud\\bitmaps\\combined\\hud_counter_numbers", "bitmap": 0, "width": 512, "height": 256, "scale": 2, "crc": 0, "halo_pc_only": true},
   {"name": "pc_hud_damage_arrows", "from": "hud_damage_arrows__0", "tag": "ui\\hud\\bitmaps\\combined\\hud_damage_arrows", "bitmap": 0, "width": 1024, "height": 512, "scale": 2, "crc": 0, "halo_pc_only": true},
-  {"name": "pc_hud_reticles__12", "tag": "ui\\hud\\bitmaps\\combined\\hud_reticles", "bitmap": 12, "width": 256, "height": 256, "scale": 2, "crc": 3146157986, "halo_pc_only": true, "cells": [{"svg": "pc_weapons__hud_reticles__12.svg", "kind": "alpha"}]},
-  {"name": "pc_hud_reticles__13", "tag": "ui\\hud\\bitmaps\\combined\\hud_reticles", "bitmap": 13, "width": 256, "height": 256, "scale": 2, "crc": 619439385, "halo_pc_only": true, "cells": [{"svg": "pc_weapons__hud_reticles__13.svg", "kind": "alpha"}]}
+  {"name": "pc_hud_reticles__12", "tag": "ui\\hud\\bitmaps\\combined\\hud_reticles", "bitmap": 12, "width": 256, "height": 256, "scale": 2, "crc": 3146157986, "halo_pc_only": true, "cells": [{"svg": "pc_weapons__hud_reticles__12.svg", "kind": "alpha", "to": [0, 0, 64, 64]}]},
+  {"name": "pc_hud_reticles__13", "tag": "ui\\hud\\bitmaps\\combined\\hud_reticles", "bitmap": 13, "width": 256, "height": 256, "scale": 2, "crc": 619439385, "halo_pc_only": true, "cells": [{"svg": "pc_weapons__hud_reticles__13.svg", "kind": "alpha", "to": [0, 0, 64, 64]}]}
  ]
 }
