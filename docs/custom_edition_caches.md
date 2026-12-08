@@ -357,7 +357,13 @@ changed:
   the renderer where each bitmap's pixels arrive and in which order their
   channels are; the renderer samples them with each channel taken from where
   Halo PC keeps it (`port/linux/src/xbox_textures.c`, a texture swizzle,
-  which leaves them compressed). A bitmap also drawn another way (a
+  which leaves them compressed). A meter's uncompressed pixels (A8Y8 or
+  A8R8G8B8, as Halo PC's own `hud_unit_meters` and `hud_ammo_meters` are)
+  are instead put in the Xbox's order where they arrive, each time they
+  arrive (`meter_pixels_put_in_xbox_order` in
+  `port/linux/game/custom_edition_bitmaps.c`): Halo PC's own maps' health,
+  shield and flashlight meters were still drawn from their channels as read
+  with only the swizzle. A bitmap also drawn another way (a
   multipurpose map that is also a base map, say) keeps its channels, since
   the renderer has one order for each texture, and is logged: 3 in
   `bloodgulch.map`, all multipurpose maps.

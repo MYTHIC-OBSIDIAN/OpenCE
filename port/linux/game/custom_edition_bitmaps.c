@@ -844,6 +844,53 @@ static boolean meter_pixels_in_xbox_order(
 	return 4 * full_alpha > 5 * full_color;
 }
 
+/* port: a Halo PC meter's pixels put in the Xbox's order where they arrived
+(the shape from color to alpha, the fill order from alpha to color), for the
+formats Halo PC's own sheets are in: the Halo PC maps' health, shield and
+flashlight meters were still drawn from their channels as read when their
+texture only sampled them in that order. The pixels are read again from the
+map each time they arrive, so they are put in order each time. */
+static boolean meter_pixels_put_in_xbox_order(
+	struct bitmap_data const *bitmap,
+	void *pixels)
+{
+	byte *texel = pixels;
+	long size = bitmap->pixels_size;
+	long index;
+
+	if (bitmap->type != _bitmap_type_2d || size <= 0 || TEST_FLAG(bitmap->flags, _bitmap_compressed_bit))
+	{
+		return FALSE;
+	}
+	switch (bitmap->format)
+	{
+	case _bitmap_format_a8y8:
+		/* (y, a) */
+		for (index = 0; index + 1 < size; index += 2, texel += 2)
+		{
+			byte shape = texel[0];
+
+			texel[0] = texel[1];
+			texel[1] = shape;
+		}
+		return TRUE;
+	case _bitmap_format_a8r8g8b8:
+		/* (b, g, r, a) */
+		for (index = 0; index + 3 < size; index += 4, texel += 4)
+		{
+			byte shape = texel[2];
+
+			texel[0] = texel[3];
+			texel[1] = texel[3];
+			texel[2] = texel[3];
+			texel[3] = shape;
+		}
+		return TRUE;
+	default:
+		return FALSE;
+	}
+}
+
 /* ---------- public code */
 
 boolean custom_edition_bitmaps_verify(
@@ -984,6 +1031,13 @@ void custom_edition_bitmap_pixels_arrived(
 			{
 				channel_order = _custom_edition_channels_hud_meter_xbox;
 				custom_edition_bitmaps_globals.reordered_bitmaps[reordered_index].channel_order = (byte)channel_order;
+			}
+			/* port: (not kept: the next pixels to arrive are read as the map
+			has them) */
+			else if (channel_order == _custom_edition_channels_hud_meter &&
+				meter_pixels_put_in_xbox_order(bitmap, pixels))
+			{
+				channel_order = _custom_edition_channels_hud_meter_xbox;
 			}
 			/* port: a HUD meter's pixels, as they arrive */
 			if (channel_order == _custom_edition_channels_hud_meter ||
