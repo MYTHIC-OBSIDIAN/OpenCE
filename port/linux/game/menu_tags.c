@@ -2412,6 +2412,8 @@ static void pause_settings_patch(boolean save_profile)
 	struct ui_widget_event_handler_reference *handlers;
 	short places[16];
 	long child, handler, place_count = 0, place = 0;
+	struct tag_reference top_background;
+	boolean top_found = FALSE;
 
 	if (list_widget == NONE || ok_widget == NONE || build.settings_patched)
 		return;
@@ -2422,8 +2424,16 @@ static void pause_settings_patch(boolean save_profile)
 	{
 		struct ui_widget_definition *item = tag_get(UI_WIDGET_DEFINITION_TAG, children[child].widget_tag.index);
 
-		if (item->type == _widget_type_text_box)
-			places[place_count++] = (short)(item->bounds.y0 + children[child].vertical_offset);
+		if (item->type != _widget_type_text_box)
+			continue;
+		/* (the first place's background, list_item_bkd_top, whose top edge
+		joins the description's box: the item moved there takes it) */
+		if (!top_found)
+		{
+			top_background = item->background_bitmap;
+			top_found = TRUE;
+		}
+		places[place_count++] = (short)(item->bounds.y0 + children[child].vertical_offset);
 	}
 	for (child = 0; child < list->child_widgets.count && place < place_count; child++)
 	{
@@ -2442,6 +2452,8 @@ static void pause_settings_patch(boolean save_profile)
 		}
 		else
 		{
+			if (place == 0 && top_found)
+				item->background_bitmap = top_background;
 			children[child].vertical_offset = (short)(places[place++] - item->bounds.y0);
 		}
 	}
