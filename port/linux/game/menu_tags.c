@@ -975,28 +975,33 @@ static void *bitmap_build(struct halo_menu_bitmap const *source, long tag_index)
 		boolean placed = FALSE;
 
 		/* (a frame of the map's: a copy of its bitmap, which the texture cache
-		loads from the map as its own; in a game map that has not got it,
-		ui.map's kept as it unloaded (menu_tags_unloading), drawn as the
-		map's would be, else nothing) */
-		if (data->map && build.game_map && tag_loaded(BITMAP_GROUP_TAG, data->map) == NONE)
+		loads from the map as its own. In a game map, ui.map's kept as it
+		unloaded (menu_tags_unloading), drawn as the map's would be, even
+		where the map has a bitmap of that name: a Halo PC map's is Halo PC's
+		own, its frames other pictures (its profile_options' second is Halo
+		PC's CONTROLS SETUP picture, not the Xbox's controller). Else, in a
+		game map, nothing for those, and for others where it has not got
+		them) */
+		if (data->map && build.game_map && frames_kept(source->name))
 		{
 			long kept_width, kept_height;
 
 			kept_frame_key(key, data->map, data->index);
-			if (frames_kept(source->name) && halo_menus_art_kept(key, &kept_width, &kept_height))
+			if (halo_menus_art_kept(key, &kept_width, &kept_height))
 			{
 				png = key;
 				width = kept_width;
 				height = kept_height;
 				placed = TRUE;
 			}
-			else
-			{
-				png = BLANK_PNG;
-				width = height = PLACEHOLDER_SIZE;
-			}
 		}
-		else if (data->map)
+		if (!placed && data->map && build.game_map &&
+			(frames_kept(source->name) || tag_loaded(BITMAP_GROUP_TAG, data->map) == NONE))
+		{
+			png = BLANK_PNG;
+			width = height = PLACEHOLDER_SIZE;
+		}
+		else if (data->map && !placed)
 		{
 			long group_index = map_tag(BITMAP_GROUP_TAG, data->map, source->file, source->line);
 			struct bitmap_group *group_source;
