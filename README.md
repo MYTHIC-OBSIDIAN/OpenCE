@@ -115,9 +115,9 @@ writes `icefields.bmp`, `deathisland.bmp` and so on beside the maps, and the men
 
 The Xbox's own multiplayer maps can be played too: copy any of the Xbox's 13 from `maps` into `multi_maps` with `_xbox` added to the name (`bloodgulch_xbox.map`, `sidewinder_xbox.map` and so on). Each is listed in **MULTIPLAYER** right after Halo PC's version of it, as `<name> (Classic)` (`Blood Gulch (Classic)`; in its place by name when Halo PC's is not there), with the Xbox's picture and description, and plays as the Xbox's map; a game on one needs each player to have it. A dedicated server's rotation entry by name (`bloodgulch:ctf`) plays `multi_maps\bloodgulch_xbox.map` too when it is there, else `maps\bloodgulch.map`.
 
-With HIGH-RES HUD on (the default), Halo PC's own maps draw the Xbox's HUD throughout: the shield and health meters, the ammo meters, counter digits and damage arrows too, from the Xbox redraws laid out as Halo PC's sheets (`port/assets/hud/pc_layout.json`, made by `tools/pc_hud_assets.py`).
+The high-res HUD is always on: Halo PC's own maps draw the Xbox's HUD throughout: the shield and health meters, the ammo meters, counter digits and damage arrows too, from the Xbox redraws laid out as Halo PC's sheets (`port/assets/hud/pc_layout.json`, made by `tools/pc_hud_assets.py`).
 
-With HIGH-RES HUD on, the campaign (and every Xbox map) draws the weapons' pickup icons from Halo PC's own, four times the Xbox's resolution: they are read from the first Halo PC map in `multi_maps`, with its `bitmaps.map` (`port/linux/game/hud_pc_icons.c`). Without one, the Xbox's icons are drawn, upscaled.
+The campaign (and every Xbox map) draws the weapons' pickup icons from Halo PC's own, four times the Xbox's resolution: they are read from the first Halo PC map in `multi_maps`, with its `bitmaps.map` (`port/linux/game/hud_pc_icons.c`). Without one, the Xbox's icons are drawn, upscaled.
 
 The campaign menu's New Game lists two kinds: **SINGLEPLAYER**, the campaign's levels, and **CUSTOM CAMPAIGNS**, every map of `custom_maps` (or of a Custom Edition install's `maps`) built as a singleplayer scenario, the Digsite maps built so too, played as a campaign level is at the difficulty chosen next (alone, or split screen co-op). Maps built as multiplayer are the Map screen's CUSTOM EDITION, never listed there.
 
@@ -219,7 +219,7 @@ The game retains the original look and feel as it did on the Xbox by default. Th
 | PER-PIXEL LIGHTING | Lights models for each pixel, without the facets of the Xbox's per-vertex lighting | Off |
 | MODEL DETAIL | Keep more model detail at a distance at high resolutions, or always the most detailed | Stock |
 | HDR, HDR DISPLAY | Keeps explosions, plasma and the sun's glare past white and tone maps them; on an HDR monitor, shows them brighter than white | Off |
-| HIGH-RES TEXT | Text in the Overpass font, sharp at any resolution (the HUD is always drawn from hand-drawn redraws at 8x the size: `display.high_res_hud` in `config.toml`) | On |
+| HIGH-RES TEXT | Text in the Overpass font, sharp at any resolution (the HUD is always drawn from hand-drawn redraws at 8x the size) | On |
 
 **Extras**
 
@@ -365,7 +365,7 @@ OpenCE starts from the decompilation of
 high-res redraws are in [AUTHORS.md](AUTHORS.md). The main contributors are Jonas Volman (@bnunu) and MrBruh (@cybersecurity). Everyone else who has contributed is on the
 [contributors page](https://github.com/OpenCommunityEdition/OpenCE/graphs/contributors).
 
-The high-res HUD (the HIGH-RES HUD setting) is built on the HUD work of
+The high-res HUD is built on the HUD work of
 Aerocatia and Jessie in
 [Halo PC Restored](https://github.com/Aerocatia/halopc-restored); many
 thanks to both of them for it.

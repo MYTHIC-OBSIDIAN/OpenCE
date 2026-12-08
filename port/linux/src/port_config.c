@@ -156,8 +156,7 @@ static const struct config_setting config_settings[] =
 	{ "display.high_res_hud", _config_boolean, "true", "HALO_HIGH_RES_HUD", _environment_value, _platform_all,
 		"Draw the HUD (meters, counters, panels, motion sensor, reticles,\n"
 		"waypoints, scopes) from the high-res assets (8x the maps' bitmaps);\n"
-		"false draws the maps' own bitmaps. F9 switches it and\n"
-		"display.high_res_text together." },
+		"always on: false is not taken (a dedicated server keeps it off)." },
 	{ "display.hud_button_style", _config_string, "\"classic\"", "HALO_HUD_BUTTON_STYLE", _environment_value, _platform_all,
 		"High-res gameplay button pictures, the same for every player and controller:\n"
 		"classic, gems, menu_gems (dark gems) or xbox_modern. Requires high_res_hud." },
@@ -180,8 +179,7 @@ static const struct config_setting config_settings[] =
 		"Draw the menus' and HUD's text with the fonts in port/assets/fonts\n"
 		"(Overpass) at the resolution the game draws at, and the menus' titles\n"
 		"from port/assets/titles, and the main menu's logo redrawn; false draws\n"
-		"the maps' bitmap fonts, titles and logo. F9 switches it and\n"
-		"display.high_res_hud together." },
+		"the maps' bitmap fonts, titles and logo." },
 	{ "display.widescreen_loading", _config_boolean, "true", "HALO_WIDESCREEN_LOADING", _environment_value, _platform_all,
 		"Widen the stock loading screen, keeping its original picture, sweep\n"
 		"and glow trails. False keeps the central 4:3 framing." },
@@ -2259,6 +2257,17 @@ static void config_apply_server_mode(void)
 		config_values[config_setting_index("server.upnp")].boolean;
 }
 
+/* port: the high-res HUD is always drawn (no menu row or key switches it,
+and the file's display.high_res_hud = false is not taken); a dedicated
+server, which draws nothing, keeps it off */
+static void config_apply_locked(void)
+{
+	long found = config_setting_index("display.high_res_hud");
+
+	if (found >= 0)
+		config_values[found].boolean = 1;
+}
+
 static void config_load(void)
 {
 	char path[1024];
@@ -2397,6 +2406,8 @@ static void config_load(void)
 		config_apply_server_mode();
 	else if (config_probe_mode)
 		config_apply_probe_mode();
+	if (!config_server_mode)
+		config_apply_locked();
 	config_check_words();
 }
 
@@ -2748,6 +2759,8 @@ int config_reload(const char *prefix)
 		config_apply_server_mode();
 	else if (config_probe_mode)
 		config_apply_probe_mode();
+	if (!config_server_mode)
+		config_apply_locked();
 	config_change_count++;
 	pthread_mutex_unlock(&config_lock);
 	toml_free(result);

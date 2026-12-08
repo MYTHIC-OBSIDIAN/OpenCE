@@ -2200,8 +2200,7 @@ void platform_pump_events(void)
 					keys_pressed[event.key.scancode] = 1;
 			}
 			if (binding_capture == _binding_capture_waiting && event.key.down && !event.key.repeat &&
-				event.key.scancode != SDL_SCANCODE_F9 && event.key.scancode != SDL_SCANCODE_F11 &&
-				event.key.scancode != SDL_SCANCODE_F12)
+				event.key.scancode != SDL_SCANCODE_F11 && event.key.scancode != SDL_SCANCODE_F12)
 			{
 				binding_capture = _binding_capture_taken;
 				binding_taken_ms = SDL_GetTicks();
@@ -2228,19 +2227,6 @@ void platform_pump_events(void)
 			if (event.key.down && !event.key.repeat && event.key.scancode == SDL_SCANCODE_F11)
 			{
 				platform_window_set_fullscreen(!platform_window_fullscreen());
-			}
-			/* port: F9 switches the high-res assets on and off together:
-			the HUD's, and the text's, titles', button icons' and the main
-			menu's logo (display.high_res_hud, display.high_res_text), off
-			when either is on; saved as the menus save them, and drawn so at
-			once (both are read again as the settings change) */
-			if (event.key.down && !event.key.repeat && event.key.scancode == SDL_SCANCODE_F9)
-			{
-				int on = !(config_boolean("display.high_res_hud") || config_boolean("display.high_res_text"));
-
-				config_write_boolean("display.high_res_hud", on);
-				config_write_boolean("display.high_res_text", on);
-				platform_log("F9: the high-res HUD and text %s", on ? "on" : "off");
 			}
 			break;
 		case SDL_EVENT_MOUSE_MOTION:

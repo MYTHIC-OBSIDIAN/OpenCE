@@ -99,7 +99,7 @@ SCREENS = {
             ("SHOW FRAMES:", "display.show_fps", ON_OFF,
              "Draw the frame rate at the bottom right of a game,\ncounted over half a second.", None),
             ("HIGH-RES TEXT:", "display.high_res_text", ON_OFF,
-             "Draw text, titles and the logo in high-res; off\ndraws the game's own. F9 switches all HD art.", None),
+             "Draw text, titles and the logo in high-res; off\ndraws the game's own.", None),
             ("WIDESCREEN LOADING:", "display.widescreen_loading", ON_OFF,
              "Widen the original loading screen, keeping its\nstock sweep and glow trails.", None),
             ("ANTI-ALIASING:", "display.anti_aliasing",
