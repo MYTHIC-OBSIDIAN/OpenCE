@@ -1001,8 +1001,76 @@ static struct
 	unsigned int texture;
 	unsigned long levels;
 	int failed;
+	/* (its texture a kept one's, which stays: kept_art) */
+	int kept;
 } art[MAXIMUM_ART];
 static long art_count;
+
+/* port: art kept for the rest of the run (halo_menus_art_keep): ui.map's
+pictures, which the game maps' menus draw */
+#define MAXIMUM_KEPT_ART 32
+static struct
+{
+	char *key;
+	unsigned int texture;
+	unsigned long levels, width, height;
+} kept_art[MAXIMUM_KEPT_ART];
+static long kept_art_count;
+
+static long kept_art_find(char const *key)
+{
+	long index;
+
+	for (index = 0; key && index < kept_art_count; index++)
+	{
+		if (!strcmp(kept_art[index].key, key))
+			return index;
+	}
+	return -1;
+}
+
+int halo_menus_art_keep(char const *key, void const *texture)
+{
+	unsigned long levels = 0, width = 0, height = 0;
+	unsigned int copy;
+
+	if (!key || !texture || kept_art_find(key) >= 0)
+		return 0;
+	if (kept_art_count == MAXIMUM_KEPT_ART)
+	{
+		platform_log("menus: more than %d pictures kept; %s is not", MAXIMUM_KEPT_ART, key);
+		return 0;
+	}
+	copy = xgpu_texture_copy(texture, &levels, &width, &height);
+	if (!copy)
+		return 0;
+	kept_art[kept_art_count].key = strdup(key);
+	if (!kept_art[kept_art_count].key)
+	{
+		xgpu_gl_texture_deleted(copy);
+		glDeleteTextures(1, &copy);
+		return 0;
+	}
+	kept_art[kept_art_count].texture = copy;
+	kept_art[kept_art_count].levels = levels;
+	kept_art[kept_art_count].width = width;
+	kept_art[kept_art_count].height = height;
+	kept_art_count++;
+	return 1;
+}
+
+int halo_menus_art_kept(char const *key, long *width, long *height)
+{
+	long index = kept_art_find(key);
+
+	if (index < 0)
+		return 0;
+	if (width)
+		*width = (long)kept_art[index].width;
+	if (height)
+		*height = (long)kept_art[index].height;
+	return 1;
+}
 /* a bit of 4096 for each bitmap's Data (art_filter_bit): a texture whose
 bit is clear is no menu's, found without searching the bitmaps, as the
 renderer asks for each texture it binds */
@@ -1039,7 +1107,7 @@ void halo_menus_art_register(void const *texture, char const *png)
 	else
 	{
 		free(art[index].png);
-		if (art[index].texture)
+		if (art[index].texture && !art[index].kept)
 		{
 			xgpu_gl_texture_deleted(art[index].texture);
 			glDeleteTextures(1, &art[index].texture);
@@ -1058,7 +1126,7 @@ void halo_menus_art_forget(void)
 	for (index = 0; index < art_count; index++)
 	{
 		free(art[index].png);
-		if (art[index].texture)
+		if (art[index].texture && !art[index].kept)
 		{
 			xgpu_gl_texture_deleted(art[index].texture);
 			glDeleteTextures(1, &art[index].texture);
@@ -1083,6 +1151,20 @@ unsigned int menu_art_texture(unsigned long data, unsigned long *levels)
 	/* (no png: out of memory registering it) */
 	if (index == art_count || art[index].failed || !art[index].png)
 		return 0;
+	/* (a kept picture's texture: halo_menus_art_keep) */
+	if (!art[index].texture && !strncmp(art[index].png, HALO_MENUS_KEPT_ART, strlen(HALO_MENUS_KEPT_ART)))
+	{
+		long kept = kept_art_find(art[index].png);
+
+		if (kept < 0)
+		{
+			art[index].failed = 1;
+			return 0;
+		}
+		art[index].texture = kept_art[kept].texture;
+		art[index].levels = kept_art[kept].levels;
+		art[index].kept = 1;
+	}
 	if (!art[index].texture)
 	{
 		unsigned long size = 0;

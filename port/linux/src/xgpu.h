@@ -191,6 +191,11 @@ struct xgpu_texture_description
 void xgpu_texture_describe(DWORD format_word, DWORD size_word, struct xgpu_texture_description *description);
 /* bytes of one face, mip levels included (cube faces are padded) */
 unsigned long xgpu_texture_face_size(const struct xgpu_texture_description *description);
+/* port: a GL texture of its own of a D3D texture's (resource: its header)
+pixels as they are now, which the caller deletes: a 2D texture's, not
+palettized; 0 if it cannot be. Its mip levels and size */
+unsigned int xgpu_texture_copy(const void *resource, unsigned long *levels, unsigned long *width,
+	unsigned long *height);
 unsigned long xgpu_texture_level_offset(const struct xgpu_texture_description *description, unsigned long level);
 unsigned long xgpu_texture_level_pitch(const struct xgpu_texture_description *description, unsigned long level);
 

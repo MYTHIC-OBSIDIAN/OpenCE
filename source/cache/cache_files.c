@@ -601,6 +601,13 @@ char const *cache_files_map_directory(
 void scenario_tags_unload(
 	void)
 {
+	/* port: ui.map's pictures that the game maps' menus draw are kept, read
+	while its texture cache is open (port/linux/game/menu_tags.c) */
+	{
+		extern void menu_tags_unloading(void);
+
+		menu_tags_unloading();
+	}
 	/* port: the high-res HUD forgets this map's bitmaps (port/linux/game/hud_hires_tags.c) */
 	{
 		extern void hud_hires_tags_unloaded(void);

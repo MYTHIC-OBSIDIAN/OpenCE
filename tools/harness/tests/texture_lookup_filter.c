@@ -12,6 +12,7 @@ takes the code (under_test.inc) from the sources.
 
 /* what the code calls */
 #define MAXIMUM_ART 1024
+#define HALO_MENUS_KEPT_ART "kept:"
 #define platform_log(...) ((void)0)
 #define xgpu_gl_texture_deleted(texture) ((void)0)
 #define glDeleteTextures(count, textures) ((void)0)

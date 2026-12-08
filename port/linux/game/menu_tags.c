@@ -40,6 +40,7 @@ menu gets FRIENDLY FIRE too.
 #include "tag_files/tag_groups.h"
 #include "text/text_group.h"
 #include "rasterizer/xbox/rasterizer_xbox_hardware_bitmaps.h"
+#include "cache/texture_cache.h"
 
 #include "halo_menus.h"
 #include "mcc_ui.h"
@@ -94,6 +95,14 @@ texts (SETTINGS, and END GAME or FRIENDLY FIRE) */
 #define PAUSE_PATCH_TAGS 4
 /* what a frame of ui.map's is drawn as in a game map, which has not got it */
 #define BLANK_PNG "ce/port/blank__0.png"
+/* the bitmaps whose frames of ui.map's are kept as ui.map unloads, for a
+game map's menus (the pause menu's SETTINGS): Settings' pictures, the Xbox's
+with PLATFORM "xbox" (CONTROLS SETUP's, the button settings', OK's) */
+static char const *const kept_frame_bitmaps[] =
+{
+	"main_menu/settings_select/player_setup/player_profile_edit/profile_options",
+};
+#define KEPT_FRAME_KEY_SIZE 300
 #define UI_WIDGET_DEFINITION_TAG 'DeLa'
 #define UNICODE_STRING_LIST_TAG 'ustr'
 #define FONT_TAG 'font'
@@ -466,6 +475,14 @@ static struct
 	long bitmap_count;
 	struct menu_frame_placement *placements;
 	long placement_count;
+	/* ui.map's frames of kept_frame_bitmaps, as built (their bitmaps' copies) */
+	struct kept_frame
+	{
+		char const *map;
+		long index;
+		struct bitmap_data *bitmap;
+	} *kept_frames;
+	long kept_frame_count;
 	struct cache_file_tag_instance *original_instances;
 	long original_count;
 	struct pc_menu_setting *settings;
@@ -498,6 +515,8 @@ static struct
 	long map_strings;
 	/* a network co-op game's map's: its pause menu gets FRIENDLY FIRE too */
 	boolean coop;
+	/* Settings' list made the pause menu's (pause_settings_patch) */
+	boolean settings_patched;
 } build;
 
 /* ---------- private code */
@@ -887,6 +906,45 @@ static long spinner_split(struct halo_menu_widget const *widget, boolean values,
 	return count;
 }
 
+/* a frame of ui.map's that a menu file scales (<frame map=... width= height=
+x= y=>), placed where it is drawn (pc_menu_frame_placement) */
+static void placement_add(struct bitmap_data const *bitmap, struct halo_menu_frame const *data)
+{
+	struct menu_frame_placement *placements;
+
+	if (data->width <= 0 || data->height <= 0 || data->width > 2048 || data->height > 2048)
+		return;
+	placements = realloc(menu_tags.placements, (menu_tags.placement_count + 1) * sizeof(*menu_tags.placements));
+	if (!placements)
+		return;
+	menu_tags.placements = placements;
+	placements[menu_tags.placement_count].bitmap = bitmap;
+	placements[menu_tags.placement_count].x = (short)PIN(data->x, -2048, 2048);
+	placements[menu_tags.placement_count].y = (short)PIN(data->y, -2048, 2048);
+	placements[menu_tags.placement_count].width = (short)data->width;
+	placements[menu_tags.placement_count].height = (short)data->height;
+	menu_tags.placement_count++;
+}
+
+/* whether a menu bitmap's frames of ui.map's are kept (kept_frame_bitmaps) */
+static boolean frames_kept(char const *name)
+{
+	short index;
+
+	for (index = 0; index < (short)NUMBEROF(kept_frame_bitmaps); index++)
+	{
+		if (!strcmp(kept_frame_bitmaps[index], name))
+			return TRUE;
+	}
+	return FALSE;
+}
+
+/* the key a kept frame's texture has (halo_menus_art_keep) */
+static void kept_frame_key(char *key, char const *map, long index)
+{
+	snprintf(key, KEPT_FRAME_KEY_SIZE, "%s%s#%ld", HALO_MENUS_KEPT_ART, map, index);
+}
+
 static void *bitmap_build(struct halo_menu_bitmap const *source, long tag_index)
 {
 	struct bitmap_group *group = allocate(sizeof(struct bitmap_group));
@@ -913,14 +971,30 @@ static void *bitmap_build(struct halo_menu_bitmap const *source, long tag_index)
 		struct bitmap_data *bitmap = &bitmaps[frame];
 		char const *png = data->png;
 		long width = data->width, height = data->height;
+		char key[KEPT_FRAME_KEY_SIZE];
+		boolean placed = FALSE;
 
 		/* (a frame of the map's: a copy of its bitmap, which the texture cache
 		loads from the map as its own; in a game map that has not got it,
-		nothing) */
+		ui.map's kept as it unloaded (menu_tags_unloading), drawn as the
+		map's would be, else nothing) */
 		if (data->map && build.game_map && tag_loaded(BITMAP_GROUP_TAG, data->map) == NONE)
 		{
-			png = BLANK_PNG;
-			width = height = PLACEHOLDER_SIZE;
+			long kept_width, kept_height;
+
+			kept_frame_key(key, data->map, data->index);
+			if (frames_kept(source->name) && halo_menus_art_kept(key, &kept_width, &kept_height))
+			{
+				png = key;
+				width = kept_width;
+				height = kept_height;
+				placed = TRUE;
+			}
+			else
+			{
+				png = BLANK_PNG;
+				width = height = PLACEHOLDER_SIZE;
+			}
 		}
 		else if (data->map)
 		{
@@ -940,20 +1014,20 @@ static void *bitmap_build(struct halo_menu_bitmap const *source, long tag_index)
 			bitmap->base_address = NULL;
 			/* (scaled to a size of the file's: the texture stays the map's,
 			drawn smaller or larger, ui_widget.c) */
-			if (data->width > 0 && data->height > 0 && data->width <= 2048 && data->height <= 2048)
+			placement_add(bitmap, data);
+			/* (ui.map's, to keep as it unloads) */
+			if (!build.game_map && frames_kept(source->name))
 			{
-				struct menu_frame_placement *placements = realloc(menu_tags.placements,
-					(menu_tags.placement_count + 1) * sizeof(*menu_tags.placements));
+				struct kept_frame *kept = realloc(menu_tags.kept_frames,
+					(menu_tags.kept_frame_count + 1) * sizeof(*menu_tags.kept_frames));
 
-				if (placements)
+				if (kept)
 				{
-					menu_tags.placements = placements;
-					placements[menu_tags.placement_count].bitmap = bitmap;
-					placements[menu_tags.placement_count].x = (short)PIN(data->x, -2048, 2048);
-					placements[menu_tags.placement_count].y = (short)PIN(data->y, -2048, 2048);
-					placements[menu_tags.placement_count].width = (short)data->width;
-					placements[menu_tags.placement_count].height = (short)data->height;
-					menu_tags.placement_count++;
+					menu_tags.kept_frames = kept;
+					kept[menu_tags.kept_frame_count].map = data->map;
+					kept[menu_tags.kept_frame_count].index = data->index;
+					kept[menu_tags.kept_frame_count].bitmap = bitmap;
+					menu_tags.kept_frame_count++;
 				}
 			}
 			continue;
@@ -995,6 +1069,9 @@ static void *bitmap_build(struct halo_menu_bitmap const *source, long tag_index)
 			menu_tags.bitmaps = bitmaps;
 		}
 		menu_tags.bitmaps[menu_tags.bitmap_count++] = bitmap;
+		/* (a kept frame of ui.map's scaled as the map's) */
+		if (placed)
+			placement_add(bitmap, data);
 		/* (none without a renderer: debug.null_renderer) */
 		if (bitmap->hardware_format)
 			halo_menus_art_register(bitmap->hardware_format, png);
@@ -1515,6 +1592,8 @@ static void menu_tags_release(void)
 		free(menu_tags.bitmaps);
 	if (menu_tags.placements)
 		free(menu_tags.placements);
+	if (menu_tags.kept_frames)
+		free(menu_tags.kept_frames);
 	if (menu_tags.settings)
 		free(menu_tags.settings);
 	memset(&menu_tags, 0, sizeof(menu_tags));
@@ -2145,7 +2224,9 @@ the profile itself. */
 	"main_menu/settings_select/player_setup/player_profile_edit/network_setup/in_game/in_game_network_settings_screen"
 
 /* Change Name's keyboard and Change Color's pictures are ui.map's, Network
-Setup is for others' games (shown in co-op: its pages, pause_network_patch) */
+Setup is for others' games: in every game (a multiplayer map's, a campaign's,
+co-op's), Settings has only Controls Setup, Gamepads, Mouse Setup, Audio
+Setup, Video Setup and Preferences */
 static char const *const pause_settings_hidden_items[] =
 {
 	"main_menu/settings_select/player_setup/player_profile_edit/name_profile_item",
@@ -2287,10 +2368,6 @@ static boolean pause_settings_item_hidden(long tag_index)
 	{
 		long widget = widget_named(pause_settings_hidden_items[index]);
 
-		/* (Network Setup stays in a co-op game, which is a network one or
-		has players beside this one: build.campaign is a game alone) */
-		if (!build.campaign && !strcmp(pause_settings_hidden_items[index], PAUSE_NETWORK_ITEM))
-			continue;
 		if (widget != NONE && build.widget_tags[widget] == tag_index)
 			return TRUE;
 	}
@@ -2323,8 +2400,9 @@ static void pause_network_patch(void)
 
 /* the hidden items stay in the list, empty and taking no events (which it
 passes over), as an item's description is the one at its place in the list;
-the others move up into the first places */
-static void pause_settings_patch(void)
+the others move up into the first places. With save_profile, Gamepads' OK
+saves the profile itself (a single-player campaign's, MCC's). Once a build */
+static void pause_settings_patch(boolean save_profile)
 {
 	long list_widget = widget_named(PAUSE_SETTINGS_LIST);
 	long ok_widget = widget_named(PAUSE_SETTINGS_GAMEPADS_OK);
@@ -2335,8 +2413,9 @@ static void pause_settings_patch(void)
 	short places[16];
 	long child, handler, place_count = 0, place = 0;
 
-	if (list_widget == NONE || ok_widget == NONE)
+	if (list_widget == NONE || ok_widget == NONE || build.settings_patched)
 		return;
+	build.settings_patched = TRUE;
 	list = tag_get(UI_WIDGET_DEFINITION_TAG, build.widget_tags[list_widget]);
 	children = list->child_widgets.address;
 	for (child = 0; child < list->child_widgets.count && place_count < (long)NUMBEROF(places); child++)
@@ -2366,6 +2445,8 @@ static void pause_settings_patch(void)
 			children[child].vertical_offset = (short)(places[place++] - item->bounds.y0);
 		}
 	}
+	if (!save_profile)
+		return;
 	ok = tag_get(UI_WIDGET_DEFINITION_TAG, build.widget_tags[ok_widget]);
 	handlers = ok->event_handlers.address;
 	for (handler = 0; handler < ok->event_handlers.count; handler++)
@@ -2646,7 +2727,7 @@ static void pause_campaign_patch(struct cache_file_tag_instance *instances)
 			}
 			else
 			{
-				pause_settings_patch();
+				pause_settings_patch(TRUE);
 				platform_log("menus: the pause menu has SETTINGS");
 			}
 		}
@@ -2848,7 +2929,10 @@ mcc_settings:
 		/* MCC owns the pause layout; reuse only upstream's in-game Settings
 		filter and profile-save behavior, without patching map widgets. */
 		if (mcc_cache_tags_loaded())
-			pause_settings_patch();
+			pause_settings_patch(TRUE);
+		/* (a multiplayer map's and co-op's: the same items, Gamepads' OK as
+		the main menu's) */
+		pause_settings_patch(FALSE);
 		pause_network_patch();
 		if (build.failed)
 			goto failed;
@@ -2884,6 +2968,31 @@ done:
 	free(build.strings_tags);
 	free(build.bitmap_tags);
 	memset(&build, 0, sizeof(build));
+}
+
+/* port: as ui.map unloads (before the texture cache closes), its frames of
+kept_frame_bitmaps are kept (once a run), for the game maps' menus, which
+have not got them (bitmap_build) */
+void menu_tags_unloading(
+	void)
+{
+	long index, kept = 0;
+
+	for (index = 0; index < menu_tags.kept_frame_count; index++)
+	{
+		struct kept_frame const *frame = &menu_tags.kept_frames[index];
+		char key[KEPT_FRAME_KEY_SIZE];
+		void *hardware_format;
+
+		kept_frame_key(key, frame->map, frame->index);
+		if (halo_menus_art_kept(key, NULL, NULL))
+			continue;
+		hardware_format = _texture_cache_bitmap_get_hardware_format(frame->bitmap, TRUE, TRUE);
+		if (hardware_format && halo_menus_art_keep(key, hardware_format))
+			kept++;
+	}
+	if (kept)
+		platform_log("menus: %ld of ui.map's pictures kept for the pause menu's SETTINGS", kept);
 }
 
 void menu_tags_unloaded(

@@ -1243,3 +1243,33 @@ void xgpu_texture_cache_begin_frame(void)
 		}
 	}
 }
+
+/* port: a copy of a D3D texture's pixels (menu_files.c keeps ui.map's
+pictures so, for the game maps' menus) */
+unsigned int xgpu_texture_copy(const void *resource, unsigned long *levels, unsigned long *width,
+	unsigned long *height)
+{
+	const DWORD *words = resource;
+	struct xgpu_texture_description description;
+	unsigned char kind;
+	GLuint texture = 0;
+
+	if (!words || !words[1] || !xgpu_gl_ready())
+		return 0;
+	xgpu_texture_describe(words[3], words[4], &description);
+	kind = format_information(description.format).kind;
+	if (description.cube_map || description.depth != 1 || !description.levels || kind == _texel_p8 ||
+		kind == _texel_unknown || !texture_size_supported(&description))
+	{
+		return 0;
+	}
+	glGenTextures(1, &texture);
+	if (!texture)
+		return 0;
+	upload(texture, GL_TEXTURE_2D, &description, (const unsigned char *)PLATFORM_PHYSICAL_TO_VIRTUAL(words[1]), NULL,
+		_custom_edition_channels_xbox);
+	*levels = description.levels;
+	*width = description.width;
+	*height = description.height;
+	return texture;
+}

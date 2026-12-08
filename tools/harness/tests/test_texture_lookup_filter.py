@@ -48,6 +48,9 @@ def under_test(faults=()):
             hud = mutated(hud, before, after)
     text = re.search(r"static struct\n\{\n\tunsigned long data;\n\tchar \*png;.*?\nstatic long art_count;\n", menu, re.S).group(0)
     text += menu[menu.index("static unsigned char art_filter["):menu.index("}\n", menu.index("art_filter_bit(")) + 2]
+    # (the art kept for the run, which a lookup of a kept picture's key finds)
+    kept = menu.index("#define MAXIMUM_KEPT_ART")
+    text += menu[kept:menu.index("\n}\n", menu.index("static long kept_art_find(")) + 3]
     register, code = first_function(menu, "run_art_register", "halo_menus_art_register")
     text += code + f"\n#define art_register {register}\n"
     forget, code = first_function(menu, "run_art_forget", "halo_menus_art_forget")

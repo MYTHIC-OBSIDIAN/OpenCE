@@ -160,4 +160,13 @@ drawn for, until halo_menus_art_forget */
 void halo_menus_art_register(void const *texture, char const *png);
 void halo_menus_art_forget(void);
 
+/* menu art kept for the rest of the run: a copy of a D3D texture's pixels as
+they are now (a frame of ui.map's, for the game maps' menus, which have not
+got it), by its key, which starts HALO_MENUS_KEPT_ART; registered with that
+key in place of a PNG's name, it is drawn instead of one. Whether it was
+kept; whether one is kept by the key, and its size (either may be NULL) */
+#define HALO_MENUS_KEPT_ART "kept:"
+int halo_menus_art_keep(char const *key, void const *texture);
+int halo_menus_art_kept(char const *key, long *width, long *height);
+
 #endif

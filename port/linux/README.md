@@ -239,24 +239,25 @@ PLAYER, and JOIN GAME brings them all into the game.
 
 In a multiplayer game, the pause menu (escape) has SETTINGS, which opens
 the profile's settings while the game goes on, and for the host END GAME.
-There Network Setup has only its pages that work in a game (Map Sharing,
-and Multiplayer HUD with the text chat), not INTERNET PLAY,
-which would drop the game, nor the rows for the main menu.
+In any game (multiplayer, campaign or co-op) the settings have only
+Controls Setup, Gamepads, Mouse Setup, Audio Setup, Video Setup and
+Preferences.
 END GAME ends the game as its time limit does: the players stay, and after
 the carnage report the host picks the next map and gametype (PICK GAME).
 LEAVE GAME of the host still ends the game for everyone. The buttons go into
 the map's own pause menu, before LEAVE GAME, so the buttons of a custom map
 stay. The Xbox's pause box is drawn taller to hold them (a redraw,
 `port/assets/menus/port_svg/pause`); a custom map's box keeps its size, and
-what is below its list moves down. The few pictures of the settings that
-come from the main menu's map are not drawn there.
+what is below its list moves down. The settings' pictures that come from
+the main menu's map (with PLATFORM Xbox: Controls Setup's, the gamepad
+layouts', OK's) are kept as `ui.map` unloads (`menu_tags_unloading`), so
+that they are drawn in a game too, whichever PLATFORM is chosen.
 
 In a single-player campaign, the pause menu has SETTINGS too, before REVERT
 TO SAVED, in the same box: a list with room for it centres its rows, and
 one without keeps its size, its rows closer. It opens the same settings,
-while the game stays paused, with only Controls, Gamepads, Mouse, Audio and
-Video Setup; Gamepads' OK saves the profile at once. In co-op the settings
-have Network Setup too, with its in-game pages as in a multiplayer game.
+while the game stays paused, with the same items; Gamepads' OK saves the
+profile at once. Co-op's are the same too.
 
 Create Game's Map screen, hosting a system link game, has the campaign's
 tabs too (SINGLEPLAYER and CUSTOM CAMPAIGNS): a level
