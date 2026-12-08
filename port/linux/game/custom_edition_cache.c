@@ -76,10 +76,10 @@ struct custom_edition_cache_globals
 	boolean tags_loaded;
 	/* (the map loaded is one of Halo PC's own, version 7) */
 	boolean halo_pc;
-	/* (its HUD sheets are drawn as Halo PC's own maps' are: one of Halo
-	PC's own, or an UNEARTHED map converted from MCC, holding its own HUD
-	sheets and nothing of the resource maps: custom_edition_cache_halo_pc_hud) */
-	boolean halo_pc_hud;
+	/* (an UNEARTHED map converted from MCC, holding Custom Edition's stock
+	HUD sheets itself, nothing of the resource maps:
+	custom_edition_cache_embedded_stock_hud) */
+	boolean embedded_stock_hud;
 	/* the loaded map's file (custom_edition_cache_loaded_path), while it
 	is open */
 	char map_path[MAP_PATH_SIZE];
@@ -1342,8 +1342,8 @@ struct cache_file_tag_header *custom_edition_cache_tags_load(
 	globals->file_length = report.identity.file_length;
 	globals->tags_loaded = TRUE;
 	globals->halo_pc = identity.version == CACHE_FILE_VERSION_HALO_PC;
-	globals->halo_pc_hud = globals->halo_pc ||
-		(report.resource_tag_bytes == 0 && custom_edition_maps_unearthed_file(path));
+	globals->embedded_stock_hud = !globals->halo_pc &&
+		report.resource_tag_bytes == 0 && custom_edition_maps_unearthed_file(path);
 
 	return (struct cache_file_tag_header *)tag_cache;
 }
@@ -1354,10 +1354,10 @@ boolean custom_edition_cache_halo_pc(
 	return custom_edition_cache_globals.tags_loaded && custom_edition_cache_globals.halo_pc;
 }
 
-boolean custom_edition_cache_halo_pc_hud(
+boolean custom_edition_cache_embedded_stock_hud(
 	void)
 {
-	return custom_edition_cache_globals.tags_loaded && custom_edition_cache_globals.halo_pc_hud;
+	return custom_edition_cache_globals.tags_loaded && custom_edition_cache_globals.embedded_stock_hud;
 }
 
 boolean custom_edition_cache_stock_tag(
