@@ -1,58 +1,40 @@
-"""Fit HUD meters of a committed redraw to the Xbox's bounds.
+"""Fit the high-res flashlight meter to the Xbox's: its place and fill order.
 
-Run: python tools/hud_meter_fit.py
-Two of hud_unit_meters' redrawn meters (the flashlight's, and the thin bar
-beside the shield's) were drawn about a texel short of the Xbox's at each
-end and edge, so that in game they sat inside their frames off centre
-(their frames' redraws fill the Xbox's frames). Each one's shape is
-stretched to the Xbox meter's bounds within its own cell, its fill order
-(the grey) with it; its edge colours and coverage are made again as
-hud_assets.build_asset makes them. Nothing else of the picture changes.
-The bounds are the Xbox's (ui\\hud\\bitmaps\\combined\\hud_unit_meters of
-any map: the same texels on every Xbox map), in its texels.
+Run: python tools/hud_meter_fit.py <an Xbox map, e.g. a10.map>
+The Xbox maps' high-res unit meters (hud_unit_meters__0.png) drew the
+campaign's flashlight meter (cyborg's auxiliary meter: sequence 4, the cell
+0,79-130,89) with two differences from the Xbox's:
+
+- its place: it began three quarters of an Xbox texel left of its frame's
+  left line (hud_unit_backgrounds__4), where the multiplayer HUD's meter
+  (cyborg_mp's, sequence 5, the cell 122,48-252,58, and Halo PC's sheet's,
+  laid out from the same redraw) begins on it. It is moved right by 6 of
+  the picture's pixels; its size is the redraw's.
+- its fill order (blue, which the meter shader compares with the meter's
+  value): an even ramp, where the Xbox's (its Y) falls fast over the first
+  third of the bar and slowly over the rest, so that the bar's end moved at
+  another pace from the stock HUD's. Each covered texel takes the Xbox's
+  value at the same place, read from the map given.
+
+Edge colours and coverage are made again as hud_assets.build_asset makes
+them. Nothing outside the cell changes. Run again, it does nothing.
 """
+import argparse
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
 
 import hud_assets
 
-# (the picture, its scale, and per meter: its cell, the redraw's shape's
-# bounds as drawn, in the picture's pixels, and the Xbox's, in its texels)
-FITS = {
-    "hud_unit_meters__0": (8, [
-        # (the flashlight's)
-        ((0, 79, 130, 89), (132, 16, 922, 56), (16, 1, 117, 8)),
-        ((122, 48, 252, 58), (109, 16, 826, 32), (13, 1, 106, 5)),
-    ]),
-}
-
-
-def fit(image: np.ndarray, scale: int, cell: tuple, drawn: tuple, xbox: tuple) -> np.ndarray:
-    left, top, right, bottom = [value * scale for value in cell]
-    part = image[top:bottom, left:right].astype(float)
-    target = [value * scale for value in xbox]
-    # (the cell's pixel (x, y) is taken from the drawn shape's, its bounds
-    # mapped onto the Xbox's)
-    sx = (drawn[2] - drawn[0]) / (target[2] - target[0])
-    sy = (drawn[3] - drawn[1]) / (target[3] - target[1])
-    ox, oy = drawn[0] - target[0] * sx, drawn[1] - target[1] * sy
-    picture = Image.fromarray(np.ascontiguousarray(part[..., 3]).astype(np.uint8), "L")
-    alpha = np.asarray(picture.transform(picture.size, Image.Transform.AFFINE, (sx, 0, ox, 0, sy, oy),
-                                         resample=Image.Resampling.BICUBIC)).astype(np.uint8)
-    result = np.zeros(part.shape, np.uint8)
-    # (red and blue as they were: the meter's fill order is its blue, which
-    # the meter shader reads with alpha; green, its coverage, made again)
-    for channel in (0, 2):
-        values = Image.fromarray(np.ascontiguousarray(part[..., channel]).astype(np.uint8), "L")
-        values = np.asarray(values.transform(values.size, Image.Transform.AFFINE, (sx, 0, ox, 0, sy, oy),
-                                             resample=Image.Resampling.NEAREST)).astype(np.uint8)
-        result[..., channel] = np.where(alpha > 0, values, 0)
-    result[..., 3] = alpha
-    result = hud_assets.bleed(result)
-    result[..., 1] = hud_assets.coverage(result[..., 3])
-    out = image.copy()
-    out[top:bottom, left:right] = result
-    return out
+PICTURE = "hud_unit_meters__0"
+SCALE = 8
+TAG = "ui\\hud\\bitmaps\\combined\\hud_unit_meters"
+# (the cell, in Xbox texels; the redraw's shape's bounds as drawn, in the
+# picture's pixels within the cell; and the move right, in pixels)
+CELL = (0, 79, 130, 89)
+DRAWN = (132, 16, 922, 56)
+MOVE = 6
 
 
 def bounds(alpha: np.ndarray, threshold: int = 127) -> tuple:
@@ -60,22 +42,57 @@ def bounds(alpha: np.ndarray, threshold: int = 127) -> tuple:
     return (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
 
 
+def xbox_fill_order(xbox_map: Path) -> np.ndarray:
+    """The Xbox's cell, as Y (fill order) and alpha, in its texels."""
+    group = hud_assets.XboxMap(xbox_map).bitmap_group(TAG)
+    sheet = hud_assets.decode_bitmap(group["bitmaps"][0])
+    left, top, right, bottom = CELL
+    return sheet[top:bottom, left:right]
+
+
+def fit(part: np.ndarray, xbox: np.ndarray) -> np.ndarray:
+    moved = np.zeros_like(part)
+    moved[:, MOVE:] = part[:, :-MOVE]
+    alpha = moved[..., 3]
+    blue = moved[..., 2].copy()
+    for row in range(alpha.shape[0]):
+        covered = np.where(alpha[row] > 0)[0]
+        if not len(covered):
+            continue
+        xbox_row = xbox[row // SCALE]
+        texels = np.where(xbox_row[:, 3] > 0)[0]
+        if not len(texels):
+            raise SystemExit(f"row {row}: no Xbox meter there to take the fill order from")
+        # (the Xbox's value at the same place: its texels' centres, held
+        # past its ends)
+        blue[row, covered] = np.round(np.interp((covered + 0.5) / SCALE, texels + 0.5,
+                                                xbox_row[texels, 0].astype(float))).astype(np.uint8)
+    result = moved.copy()
+    result[..., 2] = np.where(alpha > 0, blue, 0)
+    result[..., 1] = 0
+    result = hud_assets.bleed(result)
+    result[..., 1] = hud_assets.coverage(result[..., 3])
+    return result
+
+
 def main() -> None:
-    for name, (scale, meters) in FITS.items():
-        path = hud_assets.ASSETS / f"{name}.png"
-        image = np.asarray(Image.open(path).convert("RGBA")).copy()
-        for cell, drawn, xbox in meters:
-            left, top, right, bottom = [value * scale for value in cell]
-            now = bounds(image[top:bottom, left:right, 3])
-            wanted = tuple(value * scale for value in xbox)
-            if all(abs(a - b) <= 1 for a, b in zip(now, wanted)):
-                print(f"{name} {cell}: fitted already")
-                continue
-            if now != drawn:
-                raise SystemExit(f"{name} {cell}: drawn at {now}, not {drawn}: look again")
-            image = fit(image, scale, cell, drawn, xbox)
-            print(f"{name} {cell}: {drawn} -> {wanted}, now {bounds(image[top:bottom, left:right, 3])}")
-        Image.fromarray(image, "RGBA").save(path, optimize=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("map", type=Path, help="an Xbox map, for its hud_unit_meters")
+    arguments = parser.parse_args()
+    path = hud_assets.ASSETS / f"{PICTURE}.png"
+    image = np.asarray(Image.open(path).convert("RGBA")).copy()
+    left, top, right, bottom = [value * SCALE for value in CELL]
+    part = image[top:bottom, left:right]
+    now = bounds(part[..., 3])
+    if now == (DRAWN[0] + MOVE, DRAWN[1], DRAWN[2] + MOVE, DRAWN[3]):
+        print(f"{PICTURE} {CELL}: fitted already")
+        return
+    if now != DRAWN:
+        raise SystemExit(f"{PICTURE} {CELL}: drawn at {now}, not {DRAWN}: look again")
+    image[top:bottom, left:right] = fit(part, xbox_fill_order(arguments.map))
+    print(f"{PICTURE} {CELL}: moved {MOVE} pixels right, the Xbox's fill order; now "
+          f"{bounds(image[top:bottom, left:right, 3])}")
+    Image.fromarray(image, "RGBA").save(path, optimize=True)
 
 
 if __name__ == "__main__":
