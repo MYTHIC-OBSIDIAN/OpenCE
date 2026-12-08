@@ -76,7 +76,7 @@ struct custom_edition_cache_globals
 	boolean tags_loaded;
 	/* (the map loaded is one of Halo PC's own, version 7) */
 	boolean halo_pc;
-	/* (an UNEARTHED map converted from MCC, holding Custom Edition's stock
+	/* (a Digsite map converted from MCC, holding Custom Edition's stock
 	HUD sheets itself, nothing of the resource maps:
 	custom_edition_cache_embedded_stock_hud) */
 	boolean embedded_stock_hud;
@@ -1343,7 +1343,7 @@ struct cache_file_tag_header *custom_edition_cache_tags_load(
 	globals->tags_loaded = TRUE;
 	globals->halo_pc = identity.version == CACHE_FILE_VERSION_HALO_PC;
 	globals->embedded_stock_hud = !globals->halo_pc &&
-		report.resource_tag_bytes == 0 && custom_edition_maps_unearthed_file(path);
+		report.resource_tag_bytes == 0 && custom_edition_maps_converted_file(path);
 
 	return (struct cache_file_tag_header *)tag_cache;
 }

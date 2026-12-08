@@ -36,8 +36,7 @@ its own six, Gearbox's Danger Canyon, Death Island, Gephyrophobia, Ice
 Fields, Infinity and Timberland, and its versions of the Xbox's, with Halo
 PC's bitmaps.map and sounds.map beside them) first in the map lists'
 MULTIPLAYER, by their names (the Xbox's own multiplayer maps are not listed), and a fixed list of the Digsite maps
-(digsite_maps) in their UNEARTHED (Abyss, Anxiety, Ruined Pain, Swamp Thing,
-Tutorial and Underground: unearthed_maps) and DIGSITE (the rest); CUSTOM EDITION
+(digsite_maps) in their DIGSITE, by their names (digsite_order); CUSTOM EDITION
 leaves them out. A map of
 multi_maps plays from there whatever other folder has one of its name; the
 Digsite maps are looked for first in digsite_maps, then in the folders of
@@ -241,9 +240,10 @@ static struct
 };
 typedef char verify_number_of_original_maps[NUMBEROF(xbox_maps) == NUMBER_OF_ORIGINAL_MAPS ? 1 : -1];
 
-/* the Digsite maps, in the DIGSITE list's order (then Anxiety, added later,
-UNEARTHED's): their files' names (without .map) and their menu names. A
-map's place here is its display index's, so a new one goes on the end. */
+/* the Digsite maps (in the DIGSITE list's order, but for Anxiety, added
+later: digsite_order): their files' names (without .map) and their menu
+names. A map's place here is its display index's, so a new one goes on the
+end. */
 static struct
 {
 	char const *file;
@@ -258,10 +258,17 @@ static struct
 	{ "underground", L"Underground" }, { "anxiety", L"Anxiety" },
 };
 
-/* port: UNEARTHED's maps, in its order (by their names, A to Z): Digsite maps (their files' names in
-digsite_maps) that DIGSITE leaves out. Their display indices stay their
-digsite_maps index's. */
-static char const *const unearthed_maps[] =
+/* the DIGSITE list's order, by the maps' names A to Z: their digsite_maps
+indices (Anxiety's after Abyss's) */
+static short const digsite_order[NUMBER_OF_DIGSITE_MAPS] =
+{
+	0, 16, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+};
+
+/* port: the Digsite maps converted from MCC, which may hold Custom
+Edition's stock HUD sheets themselves (their files' names in digsite_maps:
+custom_edition_maps_converted_file) */
+static char const *const converted_maps[] =
 {
 	"abyss", "anxiety", "ruinedpain", "swampthing", "tutorial", "underground",
 };
@@ -1207,21 +1214,7 @@ wchar_t const *custom_edition_maps_original_name(
 		custom_edition_maps_globals.original_names[xbox_level];
 }
 
-/* a Digsite map's place in UNEARTHED (unearthed_maps), or NONE (DIGSITE's) */
-static short unearthed_entry(
-	short digsite_index)
-{
-	short entry;
-
-	for (entry = 0; entry < (short)NUMBEROF(unearthed_maps); entry++)
-	{
-		if (!csstrcmp(unearthed_maps[entry], digsite_maps[digsite_index].file))
-			return entry;
-	}
-	return NONE;
-}
-
-boolean custom_edition_maps_unearthed_file(
+boolean custom_edition_maps_converted_file(
 	char const *path)
 {
 	size_t const folder_length = csstrlen(CUSTOM_EDITION_DIGSITE_MAP_DIRECTORY);
@@ -1230,56 +1223,40 @@ boolean custom_edition_maps_unearthed_file(
 	if (!path || _strnicmp(path, CUSTOM_EDITION_DIGSITE_MAP_DIRECTORY, folder_length))
 		return FALSE;
 	path += folder_length;
-	for (entry = 0; entry < (short)NUMBEROF(unearthed_maps); entry++)
+	for (entry = 0; entry < (short)NUMBEROF(converted_maps); entry++)
 	{
-		size_t length = csstrlen(unearthed_maps[entry]);
+		size_t length = csstrlen(converted_maps[entry]);
 
-		if (!_strnicmp(path, unearthed_maps[entry], length) && !_stricmp(path + length, ".map"))
+		if (!_strnicmp(path, converted_maps[entry], length) && !_stricmp(path + length, ".map"))
 			return TRUE;
 	}
 	return FALSE;
 }
 
-/* a Digsite map's place in its list, UNEARTHED's or DIGSITE's (whose maps
-keep digsite_maps' order) */
+/* a Digsite map's place in DIGSITE (digsite_order) */
 static short digsite_entry(
-	short digsite_index,
-	boolean *unearthed)
+	short digsite_index)
 {
-	short entry = unearthed_entry(digsite_index);
-	short index;
+	short entry;
 
-	*unearthed = entry != NONE;
-	if (*unearthed)
-		return entry;
-	for (index = 0, entry = 0; index < digsite_index; index++)
+	for (entry = 0; entry < NUMBER_OF_DIGSITE_MAPS; entry++)
 	{
-		if (unearthed_entry(index) == NONE)
-			entry++;
+		if (digsite_order[entry] == digsite_index)
+			return entry;
 	}
-	return entry;
+	return NONE;
 }
 
 short custom_edition_maps_digsite_count(
-	boolean unearthed)
+	void)
 {
-	return unearthed ? (short)NUMBEROF(unearthed_maps) : (short)(NUMBER_OF_DIGSITE_MAPS - NUMBEROF(unearthed_maps));
+	return NUMBER_OF_DIGSITE_MAPS;
 }
 
 short custom_edition_maps_digsite_display_index(
-	boolean unearthed,
 	short entry)
 {
-	short index;
-
-	for (index = 0; index < NUMBER_OF_DIGSITE_MAPS; index++)
-	{
-		boolean in_unearthed;
-
-		if (digsite_entry(index, &in_unearthed) == entry && in_unearthed == unearthed)
-			return FIRST_DIGSITE_DISPLAY_INDEX + index;
-	}
-	return NONE;
+	return entry < 0 || entry >= NUMBER_OF_DIGSITE_MAPS ? NONE : FIRST_DIGSITE_DISPLAY_INDEX + digsite_order[entry];
 }
 
 boolean custom_edition_maps_installed(
@@ -1324,11 +1301,8 @@ short custom_edition_maps_entry(
 	{
 		if (globals->digsite[index] == map)
 		{
-			boolean unearthed;
-			short entry = digsite_entry(index, &unearthed);
-
-			*kind = unearthed ? _custom_edition_maps_kind_unearthed : _custom_edition_maps_kind_digsite;
-			return entry;
+			*kind = _custom_edition_maps_kind_digsite;
+			return digsite_entry(index);
 		}
 	}
 	for (index = 0; index < globals->listed_count; index++)

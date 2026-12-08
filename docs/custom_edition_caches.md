@@ -68,8 +68,8 @@ their files give (solo or multiplayer). A map is played as its kind says
   split screen co-op's two players). No multiplayer map is listed. The MCC
   campaign maps (of `custom_maps`, `digsite_maps` and `mcc_maps`) follow
   the Custom Edition ones in CUSTOM CAMPAIGNS ([MCC maps](mcc_maps.md)).
-- **The Map screen**: MULTIPLAYER (Halo PC's maps), UNEARTHED (six of the
-  Digsite maps), DIGSITE (the rest) and CUSTOM EDITION (the maps built as
+- **The Map screen**: MULTIPLAYER (Halo PC's maps), DIGSITE (the Digsite
+  maps, by their names) and CUSTOM EDITION (the maps built as
   multiplayer), DIGSITE and CUSTOM EDITION each followed by the MCC
   multiplayer maps (DIGSITE's of `digsite_maps`, CUSTOM EDITION's of
   `custom_maps` and `mcc_maps`); a CUSTOM EDITION map goes on to

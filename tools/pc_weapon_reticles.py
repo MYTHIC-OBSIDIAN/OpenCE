@@ -5,11 +5,11 @@ sheet has not got) from their hand-made vector redraws in port/assets/hud/svg,
 for the Custom Edition maps' stock sheet (64 texels a reticle: ce_layout.json,
 custom_edition.json) and Halo PC's own maps' (256: pc_layout.json).
 
-    python tools/pc_weapon_reticles.py --ce-map custom_maps/swampthing.map \\
+    python tools/pc_weapon_reticles.py --ce-map digsite_maps/swampthing.map \\
         --pc-bitmaps <Halo PC>/maps/bitmaps.map
 
 --ce-map: a Custom Edition map that holds the stock sheet itself (one of
-UNEARTHED's), or a Custom Edition bitmaps.map; --pc-bitmaps: Halo PC's
+a Digsite map converted from MCC), or a Custom Edition bitmaps.map; --pc-bitmaps: Halo PC's
 bitmaps.map. Only their pixels' fingerprints are kept (the CRCs the game
 checks a Custom Edition map's sheet against), never the pixels.
 

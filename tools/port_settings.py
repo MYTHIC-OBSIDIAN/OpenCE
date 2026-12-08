@@ -1069,7 +1069,7 @@ FRAME_ORDER = {
 }
 
 # the map lists' first row: New Game's SINGLEPLAYER or CUSTOM CAMPAIGNS, the
-# Map screen's MULTIPLAYER, UNEARTHED, DIGSITE or CUSTOM EDITION maps (_map_kind)
+# Map screen's MULTIPLAYER, DIGSITE or CUSTOM EDITION maps (_map_kind)
 MAP_KIND_CHOOSER = "main_menu/new_select/list_item_0_map_kind"
 
 # changes to the PC version's widgets (by our names): attributes set, all
@@ -2353,7 +2353,7 @@ def _map_kind() -> list:
     # (New Game's SINGLEPLAYER and CUSTOM CAMPAIGNS, the Map screen's the
     # rest: menu_functions.c's map_kind_shown)
     lines += _strings("main_menu/new_select/var_map_kinds",
-                      ["SINGLEPLAYER", "MULTIPLAYER", "UNEARTHED", "DIGSITE", "CUSTOM EDITION", "CUSTOM CAMPAIGNS"])
+                      ["SINGLEPLAYER", "MULTIPLAYER", "DIGSITE", "CUSTOM EDITION", "CUSTOM CAMPAIGNS"])
     return lines
 
 

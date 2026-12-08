@@ -242,7 +242,7 @@ void hud_hires_tags_loaded(
 		(Halo PC's own maps, but for this LAN build: their sheets are the
 		Xbox's laid out at four times the size, so the Xbox's art is drawn
 		over those whose size is a whole multiple of theirs, the others
-		keeping their own: hud_hires_asset_fits, below. port: UNEARTHED's
+		keeping their own: hud_hires_asset_fits, below. port: the Digsite
 		maps converted from MCC hold the stock sheets themselves, their
 		pixels checked as the resource maps' are:
 		custom_edition_cache_embedded_stock_hud) */
