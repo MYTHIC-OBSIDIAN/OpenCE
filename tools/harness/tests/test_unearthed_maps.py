@@ -1,5 +1,5 @@
-"""The Map screen's UNEARTHED and DIGSITE lists (custom_edition_maps.c): Abyss, Underground, Ruined Pain, Tutorial,
-Swamp Thing and Anxiety in UNEARTHED, in that order, the other eleven Digsite maps in DIGSITE, in digsite_maps' order, every one
+"""The Map screen's UNEARTHED and DIGSITE lists (custom_edition_maps.c): Abyss, Anxiety, Ruined Pain, Swamp Thing,
+Tutorial and Underground in UNEARTHED, in that (alphabetical) order, the other eleven Digsite maps in DIGSITE, in digsite_maps' order, every one
 keeping its display index, and each map found again in its list."""
 import sys
 from pathlib import Path
@@ -38,9 +38,9 @@ def test_case(case):
 @pytest.mark.parametrize("case, fault", [
     # (a map of UNEARTHED left in DIGSITE too)
     ("digsite", ("\t\tif (unearthed_entry(index) == NONE)\n\t\t\tentry++;", "\t\tentry++;")),
-    # (UNEARTHED in digsite_maps' order)
-    ("unearthed", ('"abyss", "underground", "ruinedpain", "tutorial", "swampthing", "anxiety"',
-                   '"abyss", "anxiety", "ruinedpain", "swampthing", "tutorial", "underground"')),
+    # (UNEARTHED out of alphabetical order)
+    ("unearthed", ('"abyss", "anxiety", "ruinedpain", "swampthing", "tutorial", "underground"',
+                   '"abyss", "underground", "ruinedpain", "tutorial", "swampthing", "anxiety"')),
     # (the list's entry for the wrong list)
     ("entries", ("&& in_unearthed == unearthed", "")),
 ])

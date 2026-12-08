@@ -36,8 +36,8 @@ its own six, Gearbox's Danger Canyon, Death Island, Gephyrophobia, Ice
 Fields, Infinity and Timberland, and its versions of the Xbox's, with Halo
 PC's bitmaps.map and sounds.map beside them) first in the map lists'
 MULTIPLAYER, by their names (the Xbox's own multiplayer maps are not listed), and a fixed list of the Digsite maps
-(digsite_maps) in their UNEARTHED (Abyss, Underground, Ruined Pain, Tutorial,
-Swamp Thing and Anxiety: unearthed_maps) and DIGSITE (the rest); CUSTOM EDITION
+(digsite_maps) in their UNEARTHED (Abyss, Anxiety, Ruined Pain, Swamp Thing,
+Tutorial and Underground: unearthed_maps) and DIGSITE (the rest); CUSTOM EDITION
 leaves them out. A map of
 multi_maps plays from there whatever other folder has one of its name; the
 Digsite maps are looked for first in digsite_maps, then in the folders of
@@ -258,12 +258,12 @@ static struct
 	{ "underground", L"Underground" }, { "anxiety", L"Anxiety" },
 };
 
-/* port: UNEARTHED's maps, in its order: Digsite maps (their files' names in
+/* port: UNEARTHED's maps, in its order (by their names, A to Z): Digsite maps (their files' names in
 digsite_maps) that DIGSITE leaves out. Their display indices stay their
 digsite_maps index's. */
 static char const *const unearthed_maps[] =
 {
-	"abyss", "underground", "ruinedpain", "tutorial", "swampthing", "anxiety",
+	"abyss", "anxiety", "ruinedpain", "swampthing", "tutorial", "underground",
 };
 
 /* for a map without a description file */

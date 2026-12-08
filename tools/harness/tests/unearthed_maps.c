@@ -2,10 +2,10 @@
 UNEARTHED_MAPS.C (test)
 
 The Map screen's UNEARTHED and DIGSITE lists (custom_edition_maps.c): the
-16 Digsite maps keep their display indices (0x6800 + their digsite_maps
-index), and five of them (unearthed_maps) are UNEARTHED's, in its order,
-the rest DIGSITE's, in digsite_maps' order. test_unearthed_maps.py takes
-the code (under_test.inc).
+17 Digsite maps keep their display indices (0x6800 + their digsite_maps
+index), and six of them (unearthed_maps) are UNEARTHED's, by their names
+A to Z, the rest DIGSITE's, in digsite_maps' order. test_unearthed_maps.py
+takes the constants (config.inc) and the code (under_test.inc).
 */
 
 #include "harness.h"
@@ -29,8 +29,8 @@ static char const *entry_file(boolean unearthed, short entry)
 int main(int argc, char **argv)
 {
 	char const *case_name = argv[1];
-	static char const *const unearthed_order[] = { "abyss", "underground", "ruinedpain", "tutorial", "swampthing",
-		"anxiety" };
+	static char const *const unearthed_order[] = { "abyss", "anxiety", "ruinedpain", "swampthing", "tutorial",
+		"underground" };
 	static char const *const digsite_order[] = { "b20", "city", "destructo", "dusk", "indoor", "m1_assault",
 		"m1_defense", "m1_exploration_moonbase", "spacestation", "spasm", "swamp" };
 	short entry;
