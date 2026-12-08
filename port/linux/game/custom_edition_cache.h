@@ -85,6 +85,14 @@ the high-res HUD draws the Xbox's art over them (hud_hires_tags.c) */
 boolean custom_edition_cache_halo_pc(
 	void);
 
+/* whether the high-res HUD draws the map's HUD sheets as Halo PC's own maps'
+(hud_hires_tags.c): one of Halo PC's own, or an UNEARTHED map converted from
+MCC (its own HUD sheets, the Xbox's at twice their size and more, none from
+the resource maps), whose sheets have no Custom Edition stock pixels to be
+checked against */
+boolean custom_edition_cache_halo_pc_hud(
+	void);
+
 /* Whether a level name is a Custom Edition map's
 (CUSTOM_EDITION_LEVEL_NAME_PREFIX): the cache file loader then reads it from
 the Custom Edition maps folders alone, never from the game's own. */

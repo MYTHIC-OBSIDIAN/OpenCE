@@ -13,7 +13,12 @@ takes the constants (config.inc) and the code (under_test.inc).
 
 #include <wchar.h>
 
+#include <strings.h>
+
 #define csstrcmp(first, second) strcmp(first, second)
+#define csstrlen(string) strlen(string)
+#define _strnicmp(first, second, count) strncasecmp(first, second, count)
+#define _stricmp(first, second) strcasecmp(first, second)
 #define NUMBEROF(array) ((short)(sizeof(array) / sizeof((array)[0])))
 
 #include "under_test.inc"
@@ -68,6 +73,20 @@ int main(int argc, char **argv)
 			CHECK(custom_edition_maps_digsite_display_index(unearthed, found) == FIRST_DIGSITE_DISPLAY_INDEX + index,
 				"%s found at %s's %d", digsite_maps[index].file, unearthed ? "UNEARTHED" : "DIGSITE", found);
 		}
+	}
+	CASE("files")
+	{
+		/* (the maps whose HUD the high-res HUD draws as Halo PC's maps',
+		custom_edition_cache.c: UNEARTHED's files, in digsite_maps alone) */
+		CHECK(custom_edition_maps_unearthed_file("d:\\digsite_maps\\abyss.map") &&
+			custom_edition_maps_unearthed_file("d:\\Digsite_Maps\\RuinedPain.MAP") &&
+			custom_edition_maps_unearthed_file("d:\\digsite_maps\\anxiety.map"), "an UNEARTHED file not known");
+		CHECK(!custom_edition_maps_unearthed_file("d:\\digsite_maps\\spasm.map") &&
+			!custom_edition_maps_unearthed_file("d:\\custom_maps\\abyss.map") &&
+			!custom_edition_maps_unearthed_file("d:\\multi_maps_x\\abyss.map") && /* (as long a folder) */
+			!custom_edition_maps_unearthed_file("d:\\digsite_maps\\abyss_2.map") &&
+			!custom_edition_maps_unearthed_file("d:\\digsite_maps\\abys.map") &&
+			!custom_edition_maps_unearthed_file(NULL), "another file taken for UNEARTHED's");
 	}
 	return 0;
 }

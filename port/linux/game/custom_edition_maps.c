@@ -1221,6 +1221,25 @@ static short unearthed_entry(
 	return NONE;
 }
 
+boolean custom_edition_maps_unearthed_file(
+	char const *path)
+{
+	size_t const folder_length = csstrlen(CUSTOM_EDITION_DIGSITE_MAP_DIRECTORY);
+	short entry;
+
+	if (!path || _strnicmp(path, CUSTOM_EDITION_DIGSITE_MAP_DIRECTORY, folder_length))
+		return FALSE;
+	path += folder_length;
+	for (entry = 0; entry < (short)NUMBEROF(unearthed_maps); entry++)
+	{
+		size_t length = csstrlen(unearthed_maps[entry]);
+
+		if (!_strnicmp(path, unearthed_maps[entry], length) && !_stricmp(path + length, ".map"))
+			return TRUE;
+	}
+	return FALSE;
+}
+
 /* a Digsite map's place in its list, UNEARTHED's or DIGSITE's (whose maps
 keep digsite_maps' order) */
 static short digsite_entry(

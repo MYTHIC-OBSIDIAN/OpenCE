@@ -140,6 +140,10 @@ wchar_t const *custom_edition_maps_original_name(
 or not): how many, and each entry's display index (NONE past them) */
 short custom_edition_maps_digsite_count(
 	boolean unearthed);
+/* whether a map's path (d:\digsite_maps\<name>.map) is one of UNEARTHED's
+maps' */
+boolean custom_edition_maps_unearthed_file(
+	char const *path);
 short custom_edition_maps_digsite_display_index(
 	boolean unearthed,
 	short entry);
