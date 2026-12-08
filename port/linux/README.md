@@ -147,7 +147,8 @@ With a controller, or the touch controls' D-pad, D-pad Up opens the text
 chat's on-screen keyboard (refer to "Text chat").
 
 Always: \` opens the developer console, F12 releases or captures the mouse,
-F11 changes between fullscreen and window. Screenshot (default F10,
+F11 changes between fullscreen and window, F9 switches the high-res assets
+(HIGH-RES HUD and HIGH-RES TEXT, together: off when either is on) on and off. Screenshot (default F10,
 rebindable under Controls Setup > Actions, below Pause Menu) saves a PNG of the completed
 frame to `screenshots/` beside `maps/`, named `YYYY-MM-DD_HH.MM.SS.png` in
 local time, and prints the filename in the console. Captures in the same

@@ -156,7 +156,8 @@ static const struct config_setting config_settings[] =
 	{ "display.high_res_hud", _config_boolean, "true", "HALO_HIGH_RES_HUD", _environment_value, _platform_all,
 		"Draw the HUD (meters, counters, panels, motion sensor, reticles,\n"
 		"waypoints, scopes) from the high-res assets (8x the maps' bitmaps);\n"
-		"false draws the maps' own bitmaps." },
+		"false draws the maps' own bitmaps. F9 switches it and\n"
+		"display.high_res_text together." },
 	{ "display.hud_button_style", _config_string, "\"classic\"", "HALO_HUD_BUTTON_STYLE", _environment_value, _platform_all,
 		"High-res gameplay button pictures, the same for every player and controller:\n"
 		"classic, gems, menu_gems (dark gems) or xbox_modern. Requires high_res_hud." },
@@ -178,7 +179,9 @@ static const struct config_setting config_settings[] =
 	{ "display.high_res_text", _config_boolean, "true", "HALO_HIGH_RES_TEXT", _environment_value, _platform_all,
 		"Draw the menus' and HUD's text with the fonts in port/assets/fonts\n"
 		"(Overpass) at the resolution the game draws at, and the menus' titles\n"
-		"from port/assets/titles; false draws the maps' bitmap fonts and titles." },
+		"from port/assets/titles, and the main menu's logo redrawn; false draws\n"
+		"the maps' bitmap fonts, titles and logo. F9 switches it and\n"
+		"display.high_res_hud together." },
 	{ "display.widescreen_loading", _config_boolean, "true", "HALO_WIDESCREEN_LOADING", _environment_value, _platform_all,
 		"Widen the stock loading screen, keeping its original picture, sweep\n"
 		"and glow trails. False keeps the central 4:3 framing." },
