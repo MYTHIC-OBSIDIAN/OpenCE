@@ -985,12 +985,34 @@ void custom_edition_bitmap_pixels_arrived(
 				channel_order = _custom_edition_channels_hud_meter_xbox;
 				custom_edition_bitmaps_globals.reordered_bitmaps[reordered_index].channel_order = (byte)channel_order;
 			}
+			/* port: a HUD meter's pixels, as they arrive */
+			if (channel_order == _custom_edition_channels_hud_meter ||
+				channel_order == _custom_edition_channels_hud_meter_xbox)
+			{
+				error(_error_silent, "custom edition: bitmap %ld of '%s' (%dx%d, format %d, flags 0x%X) arrived at %p: HUD meter channels %d",
+					bitmap_index, custom_edition_cache_tag_name(tag_cache, loaded_bytes, tag_index),
+					bitmap->width, bitmap->height, bitmap->format, bitmap->flags, pixels, channel_order);
+			}
 			/* the texture cache reuses its memory for other bitmaps, so the
 			renderer is told of every bitmap arriving */
 			halo_custom_edition_texels_channels(pixels, (unsigned char)channel_order);
 			/* on failure it logs, and the texture shows the pixels as read */
 			rasterizer_xbox_bitmap_rebuild_hardware_format(bitmap);
 			return;
+		}
+	}
+	/* port: pixels of a HUD meter's tag that none of its bitmaps is waiting
+	for (they are drawn as they are) */
+	for (bitmap_index = 0; bitmap_index < group->bitmaps.count; bitmap_index++)
+	{
+		if (reordered_bitmap_index(tag_index, bitmap_index) != NONE)
+		{
+			struct bitmap_data *bitmap = TAG_BLOCK_GET_ELEMENT(&group->bitmaps, bitmap_index, struct bitmap_data);
+
+			error(_error_silent, "custom edition: pixels of '%s' at 0x%lX arrived at %p, where its bitmap %ld waits at %p, 0x%lX",
+				custom_edition_cache_tag_name(tag_cache, loaded_bytes, tag_index), (unsigned long)offset, pixels,
+				bitmap_index, xbox_pointer(bitmap->base_address), (unsigned long)bitmap->pixels_offset);
+			break;
 		}
 	}
 

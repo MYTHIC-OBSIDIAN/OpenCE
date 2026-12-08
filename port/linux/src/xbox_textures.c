@@ -822,6 +822,8 @@ struct texture_entry
 	GLuint hud_upscale;
 	unsigned long hud_upscale_levels;
 	BOOL hud_upscale_checked;
+	/* port: logged once as a Custom Edition HUD meter's texture (below) */
+	BOOL meter_logged;
 	/* the newest generation of its pages (memory_watch_generation) as of the
 	memory watch serial read before it was found: the same while no watched
 	page has been written since (0: never found) */
@@ -992,6 +994,18 @@ static GLuint texture_entry_result(struct texture_entry *entry, GLenum *target,
 	and sheets already converted above keep their existing channel order. */
 	description->ce_meter_channels = custom_edition_hud_meter_active &&
 		custom_edition_texels_order(entry->address) == _custom_edition_channels_xbox;
+	/* port: what a Custom Edition map's HUD meter is drawn from, once a
+	texture (Halo PC's own maps' meters, drawn as they are with the
+	high-res HUD off) */
+	if (custom_edition_hud_meter_active && !entry->meter_logged)
+	{
+		entry->meter_logged = TRUE;
+		platform_log("textures: a HUD meter at %08lx, %lux%lu format %02lx: channel order %u, "
+			"read as Halo PC's while drawn %d, high-res %ld",
+			entry->address, entry->description.width, entry->description.height,
+			(unsigned long)entry->description.format, (unsigned)custom_edition_texels_order(entry->address),
+			description->ce_meter_channels ? 1 : 0, entry->override);
+	}
 	return entry->texture;
 }
 
