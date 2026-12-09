@@ -1528,6 +1528,7 @@ static struct stack_memory_pool_medium __medium_widget_memory_pool =
 struct stack_memory_pool *widget_memory_pool = &__medium_widget_memory_pool.pool;
 
 static boolean main_screen_shell_first_load = TRUE;
+static void ui_mouse_forget_widget(struct widget_instance *widget);
 
 short dashboard_abort_error = NONE;
 
@@ -2409,6 +2410,7 @@ void ui_widget_delete(
 			}
 		}
 	}
+	ui_mouse_forget_widget(widget); /* port: mouse targets live from render to the next input update */
 	ui_widget_delete_children_recursive(widget);
 	if (widget->previous)
 		widget->previous->next = widget->next;
@@ -5932,7 +5934,8 @@ enum ui_mouse_target_kind
 	several items): a click steps the list back by one */
 	_ui_mouse_target_list_back,
 	/* the band right of its last slot: a click steps it forward by one */
-	_ui_mouse_target_list_forward
+	_ui_mouse_target_list_forward,
+	_ui_mouse_target_deleted /* port: blocks input through the old bounds until the next render */
 };
 
 struct ui_mouse_target
@@ -5957,6 +5960,30 @@ struct ui_mouse_target
 
 static struct ui_mouse_target ui_mouse_targets[UI_MOUSE_MAXIMUM_TARGETS];
 static long ui_mouse_target_count = 0;
+
+/* port: keep a deleted target's place in draw order so a pending click cannot hit the widget behind it. */
+static void ui_mouse_forget_widget(
+	struct widget_instance *widget)
+{
+	long index;
+
+	for (index = 0; index < ui_mouse_target_count; index++)
+	{
+		struct ui_mouse_target *target = &ui_mouse_targets[index];
+
+		if (target->widget == widget)
+		{
+			target->widget = NULL;
+			target->label = NULL;
+			target->kind = _ui_mouse_target_deleted;
+		}
+		else if (target->label == widget)
+		{
+			target->label = NULL;
+			target->bounds = target->icon_bounds;
+		}
+	}
+}
 static boolean ui_mouse_noting_targets = FALSE;
 /* the frame's targets are noted and settled (ui_mouse_fit_button_targets,
 ui_mouse_merge_setting_rows, ui_mouse_widen_values) by one render only:
@@ -6107,7 +6134,8 @@ static void ui_debug_draw_targets(
 			static pixel32 const colors[] = { 0xc000ff00, 0xc04080ff, 0xc0ffff00, 0xc0ff0000, 0xc0ff8000, 0xc0ff8000 };
 			short kind = ui_mouse_targets[index].kind;
 
-			ui_debug_draw_outline(&ui_mouse_targets[index].bounds, colors[PIN(kind, 0, 5)]);
+			if (kind != _ui_mouse_target_deleted)
+				ui_debug_draw_outline(&ui_mouse_targets[index].bounds, colors[PIN(kind, 0, 5)]);
 		}
 	}
 	ui_debug_draw_mark(&ui_debug_down_mark, 0xffff00ff);
@@ -6726,7 +6754,11 @@ static struct ui_mouse_target *ui_mouse_target_at(
 		rectangle2d const *bounds = &ui_mouse_targets[index].bounds;
 
 		if (x >= bounds->x0 && x < bounds->x1 && y >= bounds->y0 && y < bounds->y1)
+		{
+			if (ui_mouse_targets[index].kind == _ui_mouse_target_deleted)
+				return NULL;
 			return &ui_mouse_targets[index];
+		}
 	}
 
 	return NULL;
