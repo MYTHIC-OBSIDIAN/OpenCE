@@ -26,6 +26,7 @@ static boolean setting_text(char const *name,char *text,unsigned int size,boolea
 {int i=setting_index(name);(void)default_value;if(i<0)return FALSE;snprintf(text,size,"%s",config[i]);return TRUE;}
 static boolean setting_write(char const *name,char const *value)
 {int i=setting_index(name);if(i<0)return FALSE;snprintf(config[i],sizeof(config[i]),"%s",value);writes++;return TRUE;}
+static boolean settings_save_failed;
 #include "under_test.inc"
 static struct widget_instance screen,row[2],spinner[2],item[2][3];
 static void screen_open(int first,int count)
