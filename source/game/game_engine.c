@@ -4953,6 +4953,88 @@ static void game_engine_update_vehicle_respawn(
 	}
 }
 
+/* port: the ticks left of the gametype's time limit (game_variant_options),
+none below zero. NONE without a time limit */
+static long game_engine_time_limit_ticks_left(
+	void)
+{
+	long left;
+
+	if (game_variant_options_get()->time_limit <= 0)
+		return NONE;
+	left = game_variant_options_get()->time_limit * 60L * TICKS_PER_SECOND - game_time_get();
+
+	return MAX(left, 0);
+}
+
+/* port: Halo PC's countdown of a time limit's end, as display.time_remaining
+says (off by default: the Xbox game had no countdown). Each local player's
+HUD messages get a line when twenty, fifteen and ten minutes are left, at
+each whole minute from five down to one, and with thirty seconds left, then
+at each whole second from GAME_ENGINE_TIME_REMAINING_SECONDS down to one,
+" :05 Remaining": the game's time string and multiplayer_game_text's
+" Remaining" (189). Every machine counts from the game time it has, so the
+host sends nothing for it. A game joined or a setting turned on during the
+countdown starts at the next line due */
+enum
+{
+	GAME_ENGINE_TIME_REMAINING_SECONDS = 5
+};
+
+static boolean game_engine_time_remaining_shown_at(
+	long second)
+{
+	return (second >= 1 && second <= GAME_ENGINE_TIME_REMAINING_SECONDS) ||
+		second == 30 || (second >= 60 && second <= 5 * 60 && second % 60 == 0) ||
+		second == 10 * 60 || second == 15 * 60 || second == 20 * 60;
+}
+
+static long game_engine_time_remaining_second = NONE;
+
+static void game_engine_update_time_remaining(
+	void)
+{
+	long left = game_engine_time_limit_ticks_left();
+	long second;
+
+	if (left == NONE || game_engine_globals.postgame_state != game_engine_mode_active)
+	{
+		game_engine_time_remaining_second = NONE;
+		return;
+	}
+
+	/* (the seconds left, rounded up: the line for five is due when five
+	seconds are left to the tick) */
+	second = (left + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND;
+	/* (NONE, the first second seen, below every second: only noted) */
+	if (second < game_engine_time_remaining_second &&
+		game_engine_time_remaining_shown_at(second) &&
+		config_boolean("display.time_remaining"))
+	{
+		wchar_t time_string[32];
+		wchar_t message[64];
+		long string_list_index = tag_loaded('ustr', "ui\\multiplayer_game_text");
+		wchar_t *remaining_string = string_list_index != NONE ?
+			unicode_string_list_get_string(string_list_index, 189) : L"";
+		struct data_iterator iterator;
+		struct player_datum *player;
+
+		ticks_to_unicode_time_string(second * TICKS_PER_SECOND, NUMBEROF(time_string), time_string);
+		usnprintf(message, NUMBEROF(message), L"%s%s", time_string, remaining_string);
+		message[NUMBEROF(message) - 1] = 0;
+
+		data_iterator_new(&iterator, player_data);
+		while ((player = (struct player_datum *)data_iterator_next(&iterator)) != NULL)
+		{
+			if (player->local_player_index != NONE)
+				hud_print_message(player->local_player_index, message);
+		}
+	}
+	game_engine_time_remaining_second = second;
+
+	return;
+}
+
 void game_engine_update(
 	void)
 {
@@ -4984,6 +5066,8 @@ void game_engine_update(
 
 		if (game_engine->update)
 			game_engine->update();
+		/* port: the last seconds of a time limit (display.time_remaining) */
+		game_engine_update_time_remaining();
 
 		switch (game_engine_globals.postgame_state)
 		{

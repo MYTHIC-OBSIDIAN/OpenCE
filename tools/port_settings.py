@@ -522,6 +522,10 @@ SCREENS["network_setup/multiplayer_hud"] = {
          "The text chat's colors: COLORS, names in their\nteam's color; WHITE, as Custom Edition.", None),
         ("MATCH TIMER:", "display.match_timer", ON_OFF,
          "Draw a clock at the bottom right in multiplayer,\ncounting up from the start of the game.", None),
+        # (Halo PC's countdown: game_engine.c's
+        # game_engine_update_time_remaining)
+        ("TIME REMAINING:", "display.time_remaining", ON_OFF,
+         "Count down a time limit's end in the HUD's\nmessages, as Halo PC does.", None),
     ],
 }
 

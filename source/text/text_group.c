@@ -202,11 +202,19 @@ static wchar_t *const fallback_multiplayer_game_text_strings[] =
 	/* 181 */ L"%s kills %d team %d of %d",
 	/* 182 */ L"%s kills %d of %d",
 	/* 183 */ L"You were telefragged",
+	/* port: Halo PC's, which the PAL release's maps have not (189 is the
+	time limit countdown's, game_engine_update_time_remaining) */
+	/* 184 */ L"All - ",
+	/* 185 */ L"Team - ",
+	/* 186 */ L"Vehicle - ",
+	/* 187 */ L"%s: ",
+	/* 188 */ L"[%s]: ",
+	/* 189 */ L" Remaining",
 };
 
-/* indices 36 to 183 */
+/* indices 36 to 189 */
 typedef char fallback_multiplayer_game_text_string_count_check[
-	NUMBEROF(fallback_multiplayer_game_text_strings) == 184 - FIRST_FALLBACK_MULTIPLAYER_GAME_TEXT_STRING ? 1 : -1];
+	NUMBEROF(fallback_multiplayer_game_text_strings) == 190 - FIRST_FALLBACK_MULTIPLAYER_GAME_TEXT_STRING ? 1 : -1];
 
 /* the built-in string for a string list too short to hold string_index,
 or NULL */
