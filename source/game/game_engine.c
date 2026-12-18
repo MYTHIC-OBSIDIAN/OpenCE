@@ -8175,6 +8175,19 @@ long game_engine_remap_weapon(
 		return weapon_definition_index;
 	}
 
+	/* port: a Custom Edition or MCC map can put weapons of its own in the
+	flamethrower's and the gravity rifle's places (Bigass V3's ODST pistol
+	and gauss sniper), which Halo PC keeps: they stay, unless the gametype's
+	weapon set replaces the map's weapons, below */
+	if ((weapon_list_index == _weapon_list_flamethrower || weapon_list_index == _weapon_list_gravity_rifle) &&
+		(global_variant.universal_variant.weapon_set == _game_engine_weapons_normal ||
+			global_variant.universal_variant.weapon_set == _game_engine_weapons_no_grenades ||
+			game_variant_options_get()->loadout == _loadout_custom) &&
+		(custom_edition_cache_tags_loaded() || mcc_cache_tags_loaded()))
+	{
+		return weapon_definition_index;
+	}
+
 	/* (port: and the gravity rifle, a cut weapon, as the flamethrower,
 	which the Xbox's maps have unfinished: neither is a multiplayer weapon.
 	Halo PC's and Custom Edition's maps place the flamethrower as one of
