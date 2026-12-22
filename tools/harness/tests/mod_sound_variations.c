@@ -281,7 +281,7 @@ int main(int argc, char **argv)
 		sound.compression = SOUND_COMPRESSION_XBOX_ADPCM;
 		sound.pitch_ranges.count = 2;
 		sound.pitch_ranges.address = ranges;
-		CHECK(custom_edition_sounds_decode((byte *)&sound, sizeof(sound), 1, 0, 0, NULL), "empty ranges refused");
+		CHECK(custom_edition_sounds_decode((byte *)&sound, sizeof(sound), 0, 0), "empty ranges refused");
 		CHECK(sound.sample_rate == RATE_22 && !ranges[0].permutations.count, "empty sound needs a valid header");
 		ranges[1].permutations.count = 1;
 		ranges[1].permutations.address = &sample;
@@ -289,20 +289,20 @@ int main(int argc, char **argv)
 		sample.samples.size = 72;
 		sound.encoding = STEREO;
 		sound.sample_rate = NONE;
-		CHECK(custom_edition_sounds_decode((byte *)&sound, sizeof(sound), 1, 0, 0, NULL), "map refused");
+		CHECK(custom_edition_sounds_decode((byte *)&sound, sizeof(sound), 0, 0), "map refused");
 		CHECK(!sound.pitch_ranges.count, "raw samples played at a guessed rate");
 		sound.pitch_ranges.count = 2;
 		sound.sample_rate = RATE_44 << 8;
-		CHECK(custom_edition_sounds_decode((byte *)&sound, sizeof(sound), 1, 0, 0, NULL), "swapped rate refused");
+		CHECK(custom_edition_sounds_decode((byte *)&sound, sizeof(sound), 0, 0), "swapped rate refused");
 		CHECK(sound.sample_rate == RATE_44 && sound.pitch_ranges.count == 2, "swapped rate lost");
 		sound.sample_rate = RATE_44;
-		CHECK(custom_edition_sounds_decode((byte *)&sound, sizeof(sound), 1, 0, 0, NULL), "known rate refused");
+		CHECK(custom_edition_sounds_decode((byte *)&sound, sizeof(sound), 0, 0), "known rate refused");
 		CHECK(sound.sample_rate == RATE_44 && sample.samples.size == 72, "known rate or samples changed");
 		sound.sample_rate = NONE;
 		sample.compression = SOUND_COMPRESSION_OGG_VORBIS;
 		map_samples = &stream;
 		sample.samples.size = map_bytes = sizeof(stream);
-		CHECK(custom_edition_sounds_decode((byte *)&sound, sizeof(sound), 1, 0, 1024, NULL), "Vorbis refused");
+		CHECK(custom_edition_sounds_decode((byte *)&sound, sizeof(sound), 0, 1024), "Vorbis refused");
 		CHECK(sound.sample_rate == RATE_44 && sound.pitch_ranges.count == 2 &&
 			sample.compression == SOUND_COMPRESSION_XBOX_ADPCM && sample.samples.size == 72,
 			"stereo Vorbis lost its stream rate");

@@ -29,7 +29,8 @@ def test_custom_edition_tangents(case):
         read("port/linux/game/model_strip.h"),
         function(geometry, "custom_edition_model_prepare"),
         function(geometry, "custom_edition_strip_triangle_count"),
-        structure(read("port/linux/game/model_geometry_types.h"), "model_geometry_part"),
+        # (the fork keeps the part in custom_edition_geometry.c: no model_geometry_types.h)
+        structure(geometry, "model_geometry_part"),
         structure(model, "model_vertex_uncompressed"),
         structure(model, "model_vertex_compressed"),
         structure(read("source/structures/structure_bsp_definitions.h"), "structure_surface"),

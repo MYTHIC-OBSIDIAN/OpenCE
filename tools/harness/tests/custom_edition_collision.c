@@ -4,7 +4,10 @@
 #include <math.h>
 
 typedef struct { real_vector3d n; real d; } real_plane3d;
-struct tag_block { long count; void *address; };
+/* (the fork's validate_fields walks a shared extent's block through the
+first: its definition and shared_extent_block, tag_validate.c) */
+struct tag_block { long count; void *address; void *definition; };
+static char const shared_extent_block;
 struct bsp2d { struct tag_block nodes; };
 struct bsp3d { struct tag_block nodes, planes; };
 struct tag_validation { int corrections, refused, pass; byte *structure; char const *field_name; };

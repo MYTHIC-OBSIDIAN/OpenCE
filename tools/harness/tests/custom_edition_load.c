@@ -84,6 +84,11 @@ static struct { int custom_edition, local_placements; } tag_validate_globals;
 #define claim(p, size) (1)
 #define SHORT_MAX 32767
 #define tag_validate_refuse(v, ...) ((v)->refused++)
+/* (the fork's validate_block_extent takes a block that shares a Custom
+Edition map's bytes through the first: none here) */
+#define shared_extent_taken(address, size, definition) FALSE
+#define shared_extent_record(address, size, definition) ((void)0)
+static char const shared_extent_block;
 struct hs_syntax_node { int type, source_offset, data, short_value; };
 static struct hs_syntax_node node;
 static struct scenario_object_name { int runtime_object_type; } named;
