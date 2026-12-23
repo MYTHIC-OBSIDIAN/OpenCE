@@ -2136,7 +2136,55 @@ static BOOL visibility_queries_initialize(void);
 static void visibility_results_initialize(void);
 static BOOL visibility_readback_gl_ok(const char *phase);
 
-static void gl_initialize(void)
+static BOOL stream_buffer_allocate(GLenum target, GLuint buffer, GLint size)
+{
+	GLint bytes = 0;
+
+	if (!buffer)
+		return FALSE;
+	glBindBuffer(target, buffer);
+	glBufferData(target, size, NULL, GL_STREAM_DRAW);
+	glGetBufferParameteriv(target, GL_BUFFER_SIZE, &bytes);
+	return bytes == size;
+}
+
+static BOOL stream_buffers_initialize(void)
+{
+	int ring;
+	const char *vendor = (const char *)glGetString(GL_VENDOR);
+
+	/* (orphaning both buffers each frame can stall firefights on the
+	Radeon RX 9070. It was faster than reuse on the RTX 5070 Ti) */
+	device.stream_buffer_count = vendor && !strcmp(vendor, "ATI Technologies Inc.") ? STREAM_BUFFER_RING : 1;
+	device.buffer_ring = 0;
+	glGenBuffers(device.stream_buffer_count, device.stream_buffers);
+	glGenBuffers(device.stream_buffer_count, device.index_buffers);
+	for (ring = 0; ring < device.stream_buffer_count; ring++)
+	{
+		if (!stream_buffer_allocate(GL_ARRAY_BUFFER, device.stream_buffers[ring], STREAM_BUFFER_SIZE) ||
+			!stream_buffer_allocate(GL_ELEMENT_ARRAY_BUFFER, device.index_buffers[ring], INDEX_BUFFER_SIZE))
+		{
+			/* (with the first pair, fall back to orphaning it) */
+			int keep = ring ? 1 : 0;
+
+			glDeleteBuffers(device.stream_buffer_count - keep, device.stream_buffers + keep);
+			glDeleteBuffers(device.stream_buffer_count - keep, device.index_buffers + keep);
+			device.stream_buffer_count = keep;
+			if (!keep)
+			{
+				platform_log("GPU: cannot allocate the vertex and index buffers");
+				return FALSE;
+			}
+			platform_log("GPU: cannot allocate extra vertex and index buffers, using one pair");
+			break;
+		}
+	}
+	device.stream_buffer = device.stream_buffers[0];
+	device.index_buffer = device.index_buffers[0];
+	return TRUE;
+}
+
+static BOOL gl_initialize(void)
 {
 	GLint major = 0, minor = 0;
 	int index;
@@ -2165,26 +2213,10 @@ static void gl_initialize(void)
 	}
 	glGenVertexArrays(1, &device.vertex_array);
 	glBindVertexArray(device.vertex_array);
+	if (!stream_buffers_initialize())
 	{
-		int ring;
-		/* Orphaning both buffers each frame can stall firefights on the
-		Radeon RX 9070. Reuse them on AMD's own driver. Orphaning is
-		faster on NVIDIA. */
-		const char *vendor = (const char *)glGetString(GL_VENDOR);
-
-		device.stream_buffer_count = vendor && !strcmp(vendor, "ATI Technologies Inc.") ? STREAM_BUFFER_RING : 1;
-		device.buffer_ring = 0;
-		glGenBuffers(device.stream_buffer_count, device.stream_buffers);
-		glGenBuffers(device.stream_buffer_count, device.index_buffers);
-		for (ring = 0; ring < device.stream_buffer_count; ring++)
-		{
-			glBindBuffer(GL_ARRAY_BUFFER, device.stream_buffers[ring]);
-			glBufferData(GL_ARRAY_BUFFER, STREAM_BUFFER_SIZE, NULL, GL_STREAM_DRAW);
-			glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, device.index_buffers[ring]);
-			glBufferData(GL_ELEMENT_ARRAY_BUFFER, INDEX_BUFFER_SIZE, NULL, GL_STREAM_DRAW);
-		}
-		device.stream_buffer = device.stream_buffers[0];
-		device.index_buffer = device.index_buffers[0];
+		glDeleteVertexArrays(1, &device.vertex_array);
+		return FALSE;
 	}
 	glGenSamplers(D3DTSS_MAXSTAGES, device.samplers);
 	if (visibility_queries_initialize())
@@ -2240,6 +2272,7 @@ static void gl_initialize(void)
 	else
 		anti_aliasing_prepare();
 	hdr_read();
+	return TRUE;
 }
 
 /* what display.anti_aliasing's value needs of the GL context, once there is
@@ -2418,7 +2451,17 @@ HRESULT WINAPI Direct3D_CreateDevice(UINT adapter, D3DDEVTYPE device_type, void 
 		viewport_update_constants();
 
 		if (!config_boolean("debug.null_renderer") && platform_video_initialize(width, height))
-			gl_initialize();
+		{
+			if (!gl_initialize())
+			{
+				if (device.back_buffer.Data)
+					platform_contiguous_free(PLATFORM_PHYSICAL_TO_VIRTUAL(device.back_buffer.Data));
+				if (device.depth_buffer.Data)
+					platform_contiguous_free(PLATFORM_PHYSICAL_TO_VIRTUAL(device.depth_buffer.Data));
+				*returned_device = NULL;
+				return E_OUTOFMEMORY;
+			}
+		}
 		else
 			platform_log("Direct3D: running without a window (nothing is displayed)");
 		device.created = TRUE;
@@ -6236,7 +6279,7 @@ void WINAPI D3DDevice_Present(CONST RECT *source_rectangle, CONST RECT *destinat
 			device.buffer_ring = 0;
 		device.stream_buffer = device.stream_buffers[device.buffer_ring];
 		device.index_buffer = device.index_buffers[device.buffer_ring];
-		/* A single pair starts full so its first uploads orphan it. */
+		/* (a single pair starts full so its first uploads orphan it) */
 		device.stream_offset = device.stream_buffer_count == 1 ? STREAM_BUFFER_SIZE : 0;
 		device.index_offset = device.stream_buffer_count == 1 ? INDEX_BUFFER_SIZE : 0;
 	}

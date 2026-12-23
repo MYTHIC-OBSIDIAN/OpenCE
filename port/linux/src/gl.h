@@ -94,6 +94,8 @@ Windows it is __stdcall too, and SDL would include windows.h without it) */
 	X(glMapBufferRange) \
 	X(glBindBufferBase) \
 	X(glGenVertexArrays) \
+	X(glDeleteVertexArrays) \
+	X(glGetBufferParameteriv) \
 	X(glBindVertexArray) \
 	X(glEnableVertexAttribArray) \
 	X(glDisableVertexAttribArray) \
@@ -227,6 +229,8 @@ pointers, sees the declarations without these aliases */
 #define glMapBufferRange halo_glMapBufferRange
 #define glBindBufferBase halo_glBindBufferBase
 #define glGenVertexArrays halo_glGenVertexArrays
+#define glDeleteVertexArrays halo_glDeleteVertexArrays
+#define glGetBufferParameteriv halo_glGetBufferParameteriv
 #define glBindVertexArray halo_glBindVertexArray
 #define glEnableVertexAttribArray halo_glEnableVertexAttribArray
 #define glDisableVertexAttribArray halo_glDisableVertexAttribArray
