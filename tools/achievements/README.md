@@ -18,6 +18,12 @@ pop-ups come for any local player's. Before the game has written that file
 "Achievements". A `Gamerpic.png` next to the program is the picture in the
 list's header.
 
+The game itself also reports each profile's achievements in plain text,
+without the program: `%LOCALAPPDATA%\<gamertag>-Halo Combat Evolved.txt`, a
+line for each (NAME - LOCKED/UNLOCKED - GAMERSCORE - DESCRIPTION - UNLOCK
+DATE/TIME), written as the game opens and closes and as one is unlocked
+(the port's README, "Achievements").
+
 The list works with the mouse, the keyboard and an Xbox controller: up and
 down (arrow keys, D-pad, left stick) move the selection, Page Up / Page Down
 and the triggers a page, left and right (arrow keys, D-pad) or Y the order

@@ -112,6 +112,7 @@ void updater_start(void);
 /* port/windows/src/win32_achievements.c's */
 void achievements_app_start(void);
 int achievements_app_show(void);
+int achievements_report_file_write(const char *name, const char *text, unsigned long length);
 /* port/windows/src/win32_icon.c's: halo.ico, the player's, as halo.exe's icon */
 void exe_icon_start(void);
 #endif
@@ -1399,6 +1400,35 @@ int platform_achievements_show(void)
 	return achievements_app_show();
 #else
 	return 0;
+#endif
+}
+
+/* each profile's report of its achievements (achievements.c's
+achievements_report): a file of %LOCALAPPDATA% by its UTF-8 name
+(port/windows/src/win32_achievements.c), or on Linux, the developer's
+build, of $XDG_DATA_HOME, else ~/.local/share; 0 if it could not be */
+int platform_achievements_report_write(const char *name, const char *text, unsigned long length)
+{
+#ifdef HALO_WINDOWS
+	return achievements_report_file_write(name, text, length);
+#else
+	char path[4096];
+	const char *data = getenv("XDG_DATA_HOME");
+	const char *home = getenv("HOME");
+	FILE *file;
+	int written;
+
+	if (data && *data)
+		snprintf(path, sizeof(path), "%s/%s", data, name);
+	else if (home && *home)
+		snprintf(path, sizeof(path), "%s/.local/share/%s", home, name);
+	else
+		return 0;
+	file = fopen(path, "wb");
+	if (!file)
+		return 0;
+	written = fwrite(text, 1, length, file) == length;
+	return fclose(file) == 0 && written;
 #endif
 }
 

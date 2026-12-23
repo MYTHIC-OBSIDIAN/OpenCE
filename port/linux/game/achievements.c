@@ -20,6 +20,15 @@ What a level's achievements look for is kept in the game state, so a revert
 to a checkpoint undoes what was done since (a mistake, a kill counted). It
 is decided where the game runs: alone, or on the host of network co-op,
 whose clients' players' achievements it sends them (network_coop.c).
+
+Each profile's achievements are also reported in plain text, a file of
+%LOCALAPPDATA% named "<gamertag>-Halo Combat Evolved.txt" (a Windows name
+cannot have the title's colon; a character it cannot have is an
+underscore): a line for each of the 37, NAME - LOCKED/UNLOCKED - GAMERSCORE -
+DESCRIPTION - UNLOCK DATE/TIME (local time, N/A while locked), under the
+profile's totals. It is written for every profile as the game opens (the
+first profile is taken up), as a profile changes, as an achievement is
+unlocked and as the game closes (achievements_report).
 */
 
 /* ---------- headers */
@@ -57,7 +66,9 @@ whose clients' players' achievements it sends them (network_coop.c).
 #include "tag_files/tag_files.h"
 #include "units/units.h"
 
+#include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
@@ -184,8 +195,24 @@ program (achievements_profiles_changed) */
 
 /* a Windows FILETIME's 100 ns from 1601 to 1970 */
 #define FILETIME_UNIX_EPOCH 116444736000000000ULL
+/* the report of each profile's achievements, a text file of
+%LOCALAPPDATA% (platform_achievements_report_write) named
+"<gamertag>-<game>.txt" (achievements_report) */
+#define ACHIEVEMENTS_REPORT_GAME_FILE "Halo Combat Evolved"
+#define ACHIEVEMENTS_REPORT_GAME "Halo: Combat Evolved"
+#define ACHIEVEMENTS_REPORT_PROFILES 32
+#define ACHIEVEMENTS_REPORT_SIZE 12288
 
 /* ---------- structures */
+
+/* an achievement as the companion program lists it (tools/achievements/
+Data.cs, whose list this is: tools/test_achievements_report.py) */
+struct achievement_definition
+{
+	char const *name;
+	char const *description;
+	short gamerscore;
+};
 
 struct achievement_player
 {
@@ -280,6 +307,70 @@ static struct
 	char path[MAXIMUM_FILENAME_LENGTH + 32];
 	byte logged[(ACHIEVEMENT_NUMBERS + 7) / 8];
 } achievements_logs[MAXIMUM_NUMBER_OF_LOCAL_PLAYERS];
+
+/* the achievements, by their numbers less one (ACHIEVEMENT_*) */
+static struct achievement_definition const achievement_definitions[] =
+{
+	{ "Pillar of Autumn", "Finish the first mission of the Campaign on any difficulty.", 25 },
+	{ "Halo", "Finish the second mission of the Campaign on any difficulty.", 25 },
+	{ "Truth and Reconciliation", "Finish the third mission of the Campaign on any difficulty.", 25 },
+	{ "The Silent Cartographer", "Finish the fourth mission of the Campaign on any difficulty.", 25 },
+	{ "Assault on the Control Room", "Finish the fifth mission of the Campaign on any difficulty.", 25 },
+	{ "343 Guilty Spark", "Finish the sixth mission of the Campaign on any difficulty.", 25 },
+	{ "The Library", "Finish the seventh mission of the Campaign on any difficulty.", 25 },
+	{ "Two Betrayals", "Finish the eighth mission of the Campaign on any difficulty.", 25 },
+	{ "Keyes", "Finish the ninth mission of the Campaign on any difficulty.", 25 },
+	{ "The Maw", "Finish the final mission of the Campaign on any difficulty.", 25 },
+	{ "Birth of a Spartan", "Finish the Campaign on Normal.", 10 },
+	{ "Believe in a Hero", "Finish the Campaign on Heroic (unlocks achievement for Normal, if not earned).", 20 },
+	{ "Living Legend", "Finish the Campaign on Legendary (unlocks achievement for Normal and Heroic, if not earned).", 50 },
+	{ "Standard Operating Brocedure", "Complete any level on Normal difficulty cooperatively.", 10 },
+	{ "Brovershield", "Complete any level on Heroic difficulty cooperatively.", 20 },
+	{ "Bro Hammer", "Complete any level on Legendary difficulty cooperatively.", 50 },
+	{ "He's Unstoppable!", "Complete any level on Heroic difficulty or higher without taking health damage.", 20 },
+	{ "Overshields are for Sissies", "Complete the level \"Pillar of Autumn\" on Legendary without picking up an Overshield.", 10 },
+	{ "Walk it Off", "Complete the level \"Pillar of Autumn\" on Legendary without picking up a health kit.", 25 },
+	{ "No-Fly Zone", "Destroy three Banshees in the level Halo on any difficulty.", 10 },
+	{ "How Pedestrian", "Complete the level \"Halo\" on any difficulty without entering a vehicle.", 25 },
+	{ "All According to Plan...", "Kill all the enemies in the first encounter of the level \"Truth and Reconciliation\" without being detected.", 10 },
+	{ "Close Quarters Combat", "Complete the level \"Truth and Reconciliation\" with at least four rounds left in your Sniper Rifle.", 25 },
+	{ "Beachhead", "Storm the Beach on the level \"The Silent Cartographer\" without losing any marines on Heroic difficulty or above.", 10 },
+	{ "Grenadier", "After activating the map in the level \"The Silent Cartographer\" complete the rest of your mission without firing a shot on Heroic difficulty or above.", 25 },
+	{ "Wraith Hunter", "Destroy four Wraith tanks in \"Assault on the Control Room\" with the Scorpion tank, in a single play.", 10 },
+	{ "I'll Be Taking That!", "Pilot a Banshee on the level \"Assault on the Control Room\".", 25 },
+	{ "This One's for Jenkins!", "Kill 50 Flood Combat Forms on the level \"343 Guilty Spark\" on Heroic difficulty or higher.", 10 },
+	{ "Breaking Quarantine", "Escape the Forerunner facility on the level \"343 Guilty Spark\" in 21 minutes.", 25 },
+	{ "That Just Happened", "Complete the level \"The Library\" on Heroic difficulty or higher without dying.", 10 },
+	{ "Speed Reader", "Complete the level \"The Library\" on Legendary difficulty in 30 minutes or less.", 25 },
+	{ "Look Out for the Little Guys", "Complete the level \"Two Betrayals\" on Heroic difficulty or higher without killing any Grunts.", 10 },
+	{ "Leave It Where It Lay", "Complete the level \"Two Betrayals\" on Legendary difficulty without picking up a new weapon.", 25 },
+	{ "Tying Up Loose Ends", "Kill every Elite on the level \"Keyes\" on Heroic difficulty or above.", 10 },
+	{ "Popcorn.gif", "Kill 100 Flood Infection Forms on the level \"Keyes\" on Heroic difficulty or above.", 25 },
+	{ "This Side Up", "Complete the Warthog ride on the level \"The Maw\" without being forcibly ejected from your vehicle.", 10 },
+	{ "Never Tell Me the Odds", "Complete the Warthog ride on the level \"The Maw\" on Legendary difficulty with at least a minute remaining on the countdown.", 25 },
+};
+
+/* the reports written last, each profile's, written again as the game
+closes (achievements_report_at_exit) */
+static struct
+{
+	long count;
+	/* (being made: not written as the game closes meanwhile) */
+	volatile boolean making;
+	boolean exit_registered;
+	struct
+	{
+		char file[128];
+		char gamertag[64];
+		long unlocked, gamerscore;
+		char body[ACHIEVEMENTS_REPORT_SIZE];
+	} profiles[ACHIEVEMENTS_REPORT_PROFILES];
+} achievements_reports;
+
+/* port/linux/src/sdl_platform.c's: a file of %LOCALAPPDATA% (the
+developer's Linux build: $XDG_DATA_HOME, else ~/.local/share), by its UTF-8
+name, written whole; 0 if it could not be */
+int platform_achievements_report_write(char const *name, char const *text, unsigned long length);
 
 /* ---------- private code */
 
@@ -540,6 +631,209 @@ static long achievements_name_utf8(
 	return length;
 }
 
+/* a time as the report gives it: local, to the second */
+static void achievements_report_time(
+	time_t when,
+	char *text,
+	size_t size)
+{
+	struct tm *local = localtime(&when);
+
+	if (!local || !strftime(text, size, "%Y-%m-%d %H:%M:%S", local))
+		snprintf(text, size, "unknown");
+}
+
+/* appended to a report's text, as far as it fits */
+static void achievements_report_append(
+	char *text,
+	long *length,
+	char const *format,
+	...)
+{
+	va_list arguments;
+	int written;
+
+	if (*length >= ACHIEVEMENTS_REPORT_SIZE - 1)
+		return;
+	va_start(arguments, format);
+	written = vsnprintf(text + *length, (size_t)(ACHIEVEMENTS_REPORT_SIZE - *length), format, arguments);
+	va_end(arguments);
+	if (written > 0)
+		*length = MIN(*length + written, ACHIEVEMENTS_REPORT_SIZE - 1);
+}
+
+/* a report's file, of the profile's name and the game's: characters that
+cannot be in a Windows file's name are underscores */
+static void achievements_report_file(
+	char const *gamertag,
+	char *file,
+	size_t size)
+{
+	char name[64];
+	size_t index;
+
+	csstrncpy(name, gamertag, sizeof(name) - 1);
+	name[sizeof(name) - 1] = 0;
+	for (index = 0; name[index]; index++)
+	{
+		unsigned char character = (unsigned char)name[index];
+
+		if (character < 0x20 || strchr("\\/:*?\"<>|", character))
+			name[index] = '_';
+	}
+	/* (nor end in a space or a full stop) */
+	for (index = strlen(name); index > 0 && (name[index - 1] == ' ' || name[index - 1] == '.'); index--)
+		name[index - 1] = '_';
+	snprintf(file, size, "%s-" ACHIEVEMENTS_REPORT_GAME_FILE ".txt", name[0] ? name : "_");
+}
+
+/* a report written: its header (the profile, its totals, when and why it
+was written) and its list (achievements_report) */
+static void achievements_report_write_profile(
+	long report_index,
+	char const *reason)
+{
+	char header[512];
+	char now[32];
+	char *text;
+	long header_length, body_length;
+	long total = 0;
+	short number;
+
+	for (number = 0; number < (short)NUMBEROF(achievement_definitions); number++)
+		total += achievement_definitions[number].gamerscore;
+	achievements_report_time(time(NULL), now, sizeof(now));
+	header_length = snprintf(header, sizeof(header),
+		"Gamertag: %s\r\nGame: " ACHIEVEMENTS_REPORT_GAME "\r\nAchievements unlocked: %ld of %d\r\n"
+		"Gamerscore: %ld of %ld\r\nLast updated: %s (%s)\r\n\r\n",
+		achievements_reports.profiles[report_index].gamertag, achievements_reports.profiles[report_index].unlocked,
+		(int)NUMBEROF(achievement_definitions), achievements_reports.profiles[report_index].gamerscore,
+		total, now, reason);
+	if (header_length <= 0 || header_length >= (long)sizeof(header))
+		return;
+	body_length = (long)strlen(achievements_reports.profiles[report_index].body);
+	text = malloc((size_t)(header_length + body_length));
+	if (!text)
+		return;
+	memcpy(text, header, (size_t)header_length);
+	memcpy(text + header_length, achievements_reports.profiles[report_index].body, (size_t)body_length);
+	if (!platform_achievements_report_write(achievements_reports.profiles[report_index].file, text,
+		(unsigned long)(header_length + body_length)))
+	{
+		error(_error_silent, "achievements: could not write the report %s", achievements_reports.profiles[report_index].file);
+	}
+	free(text);
+}
+
+/* the reports written again as the game closes (exit, from whichever
+thread closes it: what they say is the last made, unless being made) */
+static void achievements_report_at_exit(
+	void)
+{
+	long report_index;
+
+	if (achievements_reports.making)
+		return;
+	for (report_index = 0; report_index < achievements_reports.count; report_index++)
+		achievements_report_write_profile(report_index, "game closed");
+}
+
+/* each profile's report written: the game opened, a profile changed, an
+achievement unlocked. Its list holds every achievement in the list's order:
+its name, LOCKED or UNLOCKED, its gamerscore, its description and when it
+was unlocked (the profile's achievements.log), " - " between them */
+static void achievements_report(
+	char const *reason)
+{
+	long indices[ACHIEVEMENTS_REPORT_PROFILES];
+	word count = ACHIEVEMENTS_REPORT_PROFILES;
+	short index;
+	long report_count = 0;
+
+	if (!achievements_on())
+		return;
+	achievements_reports.making = TRUE;
+	player_profiles_enumerate_available_to_local_player_index(NONE, &count, indices, FALSE);
+	for (index = 0; index < (short)count && report_count < ACHIEVEMENTS_REPORT_PROFILES; index++)
+	{
+		struct player_profile profile;
+		char directory[MAXIMUM_FILENAME_LENGTH + 1];
+		char path[MAXIMUM_FILENAME_LENGTH + 32];
+		unsigned long long unlocked[NUMBEROF(achievement_definitions) + 1];
+		unsigned char record[16];
+		char *body = achievements_reports.profiles[report_count].body;
+		long body_length = 0;
+		long number;
+		size_t length;
+		FILE *file;
+
+		/* (an index whose profile reads: saved_game_files.c's valid bit) */
+		if (!((unsigned long)indices[index] & 0x80000000UL))
+			continue;
+		csmemset(&profile, 0, sizeof(profile));
+		if (!player_profile_get(indices[index], &profile) ||
+			!achievements_name_utf8(profile.player_name, achievements_reports.profiles[report_count].gamertag,
+				sizeof(achievements_reports.profiles[report_count].gamertag)) ||
+			!player_profile_get_enclosing_directory_path(indices[index], directory) || !directory[0])
+		{
+			continue;
+		}
+		length = strlen(directory);
+		snprintf(path, sizeof(path), "%s%s" ACHIEVEMENTS_LOG_NAME, directory,
+			directory[length - 1] == '\\' || directory[length - 1] == '/' ? "" : "\\");
+		/* (when each was unlocked: its first record's FILETIME) */
+		csmemset(unlocked, 0, sizeof(unlocked));
+		file = fopen(path, "rb");
+		if (file)
+		{
+			while (fread(record, sizeof(record), 1, file) == 1)
+			{
+				unsigned long long when = 0;
+				short byte_index;
+
+				number = record[0] | (record[1] << 8) | (record[2] << 16) | ((long)record[3] << 24);
+				for (byte_index = 7; byte_index >= 0; byte_index--)
+					when = (when << 8) | record[8 + byte_index];
+				if (number >= 1 && number <= (long)NUMBEROF(achievement_definitions) && !unlocked[number])
+					unlocked[number] = when ? when : FILETIME_UNIX_EPOCH;
+			}
+			fclose(file);
+		}
+		achievements_report_file(achievements_reports.profiles[report_count].gamertag,
+			achievements_reports.profiles[report_count].file, sizeof(achievements_reports.profiles[report_count].file));
+		achievements_reports.profiles[report_count].unlocked = 0;
+		achievements_reports.profiles[report_count].gamerscore = 0;
+		body[0] = 0;
+		achievements_report_append(body, &body_length,
+			"NAME - LOCKED/UNLOCKED - GAMERSCORE - DESCRIPTION - UNLOCK DATE/TIME\r\n");
+		for (number = 1; number <= (long)NUMBEROF(achievement_definitions); number++)
+		{
+			struct achievement_definition const *definition = &achievement_definitions[number - 1];
+			char when[32];
+
+			if (unlocked[number])
+			{
+				achievements_report_time((time_t)((unlocked[number] - FILETIME_UNIX_EPOCH) / 10000000ULL), when, sizeof(when));
+				achievements_reports.profiles[report_count].unlocked++;
+				achievements_reports.profiles[report_count].gamerscore += definition->gamerscore;
+			}
+			achievements_report_append(body, &body_length, "%s - %s - %d - %s - %s\r\n", definition->name,
+				unlocked[number] ? "UNLOCKED" : "LOCKED", (int)definition->gamerscore, definition->description,
+				unlocked[number] ? when : "N/A");
+		}
+		report_count++;
+	}
+	achievements_reports.count = report_count;
+	achievements_reports.making = FALSE;
+	for (index = 0; index < (short)report_count; index++)
+		achievements_report_write_profile(index, reason);
+	if (!achievements_reports.exit_registered)
+	{
+		achievements_reports.exit_registered = TRUE;
+		atexit(achievements_report_at_exit);
+	}
+}
+
 /* for the companion program, written to the u folder when it changes: the
 name of player 1's profile (its header), then each local player's log (u
 folder's, player 1's first: the list is player 1's, the pop-ups anyone's) */
@@ -547,6 +841,7 @@ void achievements_profiles_changed(
 	void)
 {
 	static char written[1024];
+	static boolean reported;
 	char text[1024];
 	char path[MAXIMUM_FILENAME_LENGTH + 32];
 	struct player_profile profile;
@@ -554,6 +849,10 @@ void achievements_profiles_changed(
 	short local_player_index;
 	FILE *file;
 
+	/* (each profile's report: the first as the game opens, its last
+	profile taken up) */
+	achievements_report(reported ? "profile changed" : "game opened");
+	reported = TRUE;
 	if (!achievements_on() || player_ui_get_active_player_profile_index(0) == NONE)
 		return;
 	csmemset(&profile, 0, sizeof(profile));
@@ -670,6 +969,8 @@ static void achievements_record_slot(
 		achievements_logs[local_player_index].path);
 	if (number >= ACHIEVEMENT_LEVEL_FINISHED)
 		achievements_check_campaign(local_player_index);
+	else
+		achievements_report("achievement unlocked");
 }
 
 /* a player earned it: this machine's (logged here) or, on a co-op host, a
