@@ -4019,9 +4019,22 @@ the server made: an internet one (an invite, Discord) or a LAN one */
 static boolean multiplayer_host(struct widget_instance *widget, struct event_record *event, short controller,
 	boolean *widget_deleted)
 {
+	char const *map_name;
+
 	multiplayer_mode_set(widget);
 	if (!multiplayer_player(controller))
 		return FALSE;
+	/* The server advertises the previous map before the picker opens.
+	Let the playlist use its default if that map has been removed. */
+	map_name = main_get_multiplayer_map_name();
+	if (custom_edition_level_name(map_name))
+	{
+		char path[256];
+
+		custom_edition_maps_look_again();
+		if (!halo_custom_edition_tag_cache() || !custom_edition_map_file_named(map_name, path))
+			main_set_multiplayer_map_name("");
+	}
 	p2p_set_hosting_allowed(multiplayer.mode == _multiplayer_mode_host_internet);
 	/* (in the server browser, if PUBLIC: Server Setup's LISTING, which a
 	new game starts with as network.host_public says) */
