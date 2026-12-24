@@ -685,6 +685,12 @@ asks eight pieces of each machine at once, and Custom Edition map pieces and
 MCC package blocks go compressed with zlib between machines that both say
 they can (see "Map sharing").
 
+For a vehicle pushed by its own looping effect, the host marks bit 4 of
+`kill_flags` on the damage aftermath event. Earlier clients read those flags
+only on killing blows. Earlier hosts clear the flags on aftermath events.
+Until a client receives a marked push it replays the host's pushes without
+predicting them. The network version stays 46.
+
 `port/linux/network_format.txt` records the wire format of the current
 version (`tools/network_format.py`): `test_linux_port.py` fails when the
 sources' messages, kinds, bits, structs sent whole or the sizes of their
@@ -1351,9 +1357,9 @@ validation gates; native results do not establish browser compatibility.
    seconds beyond the velocity it took of the client, whichever is more,
    no more than 3 world units a tick, and a tenth more a tick, with the
    blend distance; its velocity no faster, without the tenth, so that the
-   client's word does not raise it, and a vehicle its own effect pushes on
-   the host too, a boost, as fast as that push takes it from there, which
-   its drag ends; so a vehicle falls no faster than
+   client's word does not raise it. During a boost the host also allows
+   the speed its own copy reached under the vehicle's own push. A vehicle
+   falls no faster than
    that and a tick's gravity: a long fall's last moves are the host's; a
    teleporter falls back to the tolerance); a vehicle that does not fly,
    float or stay (not a Banshee, a boat or a turret), in the air, no
@@ -1426,15 +1432,15 @@ validation gates; native results do not establish browser compatibility.
      client's projectiles deal nothing (the report does), but once that
      client has left the game they deal what they hit, as its own do (a
      hit the client reported just before it left may so be dealt twice).
-   - A vehicle's own looping effect that pushes it (the boost of
-     Extinction's Spectre, every tick) a client gives the vehicle its player
-     drives itself, at once, and leaves out the host's word of the same push
-     for two seconds after. The push goes away from a point on the vehicle
-     and turns it, which steadies it only from how it stands now: replayed a
-     round trip late, it turned the vehicle over. What harm the effect does
-     stays the host's. An attached looping effect that only deals damage
-     therefore stays when a client discards what it predicted before the
-     host's snapshot (`effects_discard_gameplay`).
+   - A vehicle's boost can turn it as well as push it. A turn applied a
+     round trip late can tip it over. The driver's client predicts the push
+     from the vehicle's own looping effect. Each marked push from the host
+     cancels one pending prediction for that vehicle, driver and damage tag.
+     Predictions expire after two seconds. Other damage using the same tag
+     still plays. The host alone decides harm and how fast the vehicle may
+     go. A snapshot cannot recreate the attached boost, so the client keeps
+     it when discarding predicted effects. Effects that create objects are
+     still discarded.
    - The host sends its clients the damage it dealt to units, and a client
      replays what it does besides the harm (which the units' states
      bring): the player's screen flash and shake, the unit's flinch, pain
