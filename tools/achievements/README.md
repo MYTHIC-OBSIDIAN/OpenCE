@@ -19,7 +19,7 @@ pop-ups come for any local player's. Before the game has written that file
 list's header.
 
 The game itself also reports each profile's achievements in plain text,
-without the program: `%LOCALAPPDATA%\<gamertag>-Halo Combat Evolved.txt`, a
+without the program: `%LOCALAPPDATA%\Halo Waypoint\<gamertag>-Halo Combat Evolved.txt`, a
 line for each (NAME - LOCKED/UNLOCKED - GAMERSCORE - DESCRIPTION - UNLOCK
 DATE/TIME), written as the game opens and closes and as one is unlocked
 (the port's README, "Achievements").

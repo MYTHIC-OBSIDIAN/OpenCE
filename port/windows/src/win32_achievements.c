@@ -8,7 +8,7 @@ game writes (port/linux/game/achievements.c) and shows each achievement as
 it is earned; it closes itself once the game has gone. A second start of it
 only finds the first. Edit Profile Settings' ACHIEVEMENTS starts it without
 --background, to show its list (achievements_app_show). Each profile's
-report of its achievements is written to %LOCALAPPDATA% here too
+report of its achievements is written to %LOCALAPPDATA%\Halo Waypoint here too
 (achievements_report_file_write).
 */
 
@@ -78,8 +78,8 @@ int achievements_app_show(void)
 }
 
 /* each profile's report of its achievements (port/linux/game/achievements.c's
-achievements_report): a file of %LOCALAPPDATA% by its UTF-8 name, written
-whole through a .tmp beside it (a program reading it never finds it half
+achievements_report): a file of %LOCALAPPDATA%\Halo Waypoint (made if it is
+not there) by its UTF-8 name, written whole through a .tmp beside it (a program reading it never finds it half
 written); 0 if it could not be */
 int achievements_report_file_write(const char *name, const char *text, unsigned long length)
 {
@@ -91,7 +91,11 @@ int achievements_report_file_write(const char *name, const char *text, unsigned 
 	got = GetEnvironmentVariableW(L"LOCALAPPDATA", directory, MAX_PATH);
 	if (!got || got >= MAX_PATH || !MultiByteToWideChar(CP_UTF8, 0, name, -1, wide_name, MAX_PATH))
 		return 0;
-	_snwprintf(path, MAX_PATH * 2 + 8, L"%ls\\%ls", directory, wide_name);
+	_snwprintf(path, MAX_PATH * 2 + 8, L"%ls\\Halo Waypoint", directory);
+	path[MAX_PATH * 2 + 7] = 0;
+	if (!CreateDirectoryW(path, NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
+		return 0;
+	_snwprintf(path, MAX_PATH * 2 + 8, L"%ls\\Halo Waypoint\\%ls", directory, wide_name);
 	path[MAX_PATH * 2 + 7] = 0;
 	_snwprintf(temporary, MAX_PATH * 2 + 8, L"%ls.tmp", path);
 	temporary[MAX_PATH * 2 + 7] = 0;

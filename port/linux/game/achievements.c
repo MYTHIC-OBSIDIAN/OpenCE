@@ -22,7 +22,7 @@ is decided where the game runs: alone, or on the host of network co-op,
 whose clients' players' achievements it sends them (network_coop.c).
 
 Each profile's achievements are also reported in plain text, a file of
-%LOCALAPPDATA% named "<gamertag>-Halo Combat Evolved.txt" (a Windows name
+%LOCALAPPDATA%\Halo Waypoint named "<gamertag>-Halo Combat Evolved.txt" (a Windows name
 cannot have the title's colon; a character it cannot have is an
 underscore): a line for each of the 37, NAME - LOCKED/UNLOCKED - GAMERSCORE -
 DESCRIPTION - UNLOCK DATE/TIME (local time, N/A while locked), under the

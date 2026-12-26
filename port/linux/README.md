@@ -413,7 +413,7 @@ the setting for one start of the game. It has priority over the file.
 | `paths.logs` | `""` | `HALO_LOG_ROOT` | The folder of `debug.txt`, `bans.txt` and `cheaters.txt`. Empty: the data root. With it, the data root can be read-only (a dedicated server's maps mounted so). |
 | `paths.custom_maps` | `""` | `HALO_CUSTOM_MAPS_ROOT` | The `custom_maps` folder (Custom Edition maps, with their `bitmaps.map`, `sounds.map` and `loc.map`). Empty: the one in the data root. |
 | `game.mcc_campaigns` | `true` | `HALO_MCC_CAMPAIGNS` | Use explicit MCC campaign metadata for discovery, mission titles, authored ordering and progression. In co-op only the host chooses the next mission. Reopen the map list after changing this. |
-| `game.achievements` | `true` | `HALO_ACHIEVEMENTS` | Earn the campaign's Xbox-style achievements (Refer to "Achievements"): each is written once to the `achievements.log` of the profile that earned it (in the profile's folder), which the companion program `Achievements.exe` shows as it is earned, and each profile's are reported in `%LOCALAPPDATA%\<gamertag>-Halo Combat Evolved.txt`. `false`: none are written. |
+| `game.achievements` | `true` | `HALO_ACHIEVEMENTS` | Earn the campaign's Xbox-style achievements (Refer to "Achievements"): each is written once to the `achievements.log` of the profile that earned it (in the profile's folder), which the companion program `Achievements.exe` shows as it is earned, and each profile's are reported in `%LOCALAPPDATA%\Halo Waypoint\<gamertag>-Halo Combat Evolved.txt`. `false`: none are written. |
 | `game.achievements_app` | `true` | `HALO_ACHIEVEMENTS_APP` | Windows: start `Achievements.exe` in the background with the game when it is next to `halo.exe` and `game.achievements` is on. It closes itself after the game. Settings' ACHIEVEMENTS button (Edit Profile Settings, on the left of OK) opens its list whatever this says. |
 | `game.mcc_collections` | `true` | `HALO_MCC_COLLECTIONS` | **Not read:** the map lists have no folders (the MCC maps are listed in CUSTOM CAMPAIGNS and CUSTOM EDITION). Before: group MCC packages into folders by the bundled Workshop collection list. |
 | `game.workshop_maps` | `true` | `HALO_WORKSHOP_MAPS` | Use MCC's shared `bitmaps.map` and `sounds.map` from its Steam installation when the `mods` folder has none. No Workshop maps are looked for: MCC maps are those of `custom_maps` and `digsite_maps`. |
@@ -581,7 +581,8 @@ Settings' ACHIEVEMENTS button (Edit Profile Settings, left of OK) opens
 its list, `Achievements.exe` next to `halo.exe`.
 
 Each profile's achievements are also reported in plain text, in
-`%LOCALAPPDATA%` (`C:\Users\<you>\AppData\Local`), one file a profile named
+`%LOCALAPPDATA%\Halo Waypoint` (`C:\Users\<you>\AppData\Local\Halo Waypoint`, made
+if it is not there), one file a profile named
 `<gamertag>-Halo Combat Evolved.txt` (a character a Windows name cannot have,
 as the title's colon, is written `_`). Under the profile's totals (achievements
 unlocked, gamerscore, when it was written and why) is a line for each of the

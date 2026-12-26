@@ -34,6 +34,7 @@ void win32_window_borderless_apply(SDL_Window *window);
 #endif
 #if !defined(_WIN32)
 #include <signal.h>
+#include <sys/stat.h>
 #endif
 
 static SDL_Window *platform_window;
@@ -1404,9 +1405,10 @@ int platform_achievements_show(void)
 }
 
 /* each profile's report of its achievements (achievements.c's
-achievements_report): a file of %LOCALAPPDATA% by its UTF-8 name
-(port/windows/src/win32_achievements.c), or on Linux, the developer's
-build, of $XDG_DATA_HOME, else ~/.local/share; 0 if it could not be */
+achievements_report): a file of %LOCALAPPDATA%\Halo Waypoint by its UTF-8
+name (port/windows/src/win32_achievements.c), or on Linux, the developer's
+build, of $XDG_DATA_HOME/Halo Waypoint, else ~/.local/share/Halo Waypoint
+(made if it is not there); 0 if it could not be */
 int platform_achievements_report_write(const char *name, const char *text, unsigned long length)
 {
 #ifdef HALO_WINDOWS
@@ -1419,11 +1421,13 @@ int platform_achievements_report_write(const char *name, const char *text, unsig
 	int written;
 
 	if (data && *data)
-		snprintf(path, sizeof(path), "%s/%s", data, name);
+		snprintf(path, sizeof(path), "%s/Halo Waypoint", data);
 	else if (home && *home)
-		snprintf(path, sizeof(path), "%s/.local/share/%s", home, name);
+		snprintf(path, sizeof(path), "%s/.local/share/Halo Waypoint", home);
 	else
 		return 0;
+	mkdir(path, 0700);
+	snprintf(path + strlen(path), sizeof(path) - strlen(path), "/%s", name);
 	file = fopen(path, "wb");
 	if (!file)
 		return 0;
