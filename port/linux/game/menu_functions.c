@@ -2403,12 +2403,21 @@ GAMETYPES' (the Xbox's); then the Xbox's INTERNET and LAN pictures
 /* (CO-OP CAMPAIGN's with PLATFORM "pc": profile_options__10.png,
 port_settings.py's PNG_FRAMES) */
 #define MULTIPLAYER_PC_COOP_FRAME 8
+/* (JOIN GAME's and CREATE GAME's INTERNET with PLATFORM "pc" and HIGH-RES
+TEXT on, in place of mp_options__0.png: Hispa's painted Spartans and flag,
+port/assets/menus/painted, port_settings.py's PNG_FRAMES) */
+#define MULTIPLAYER_SPARTANS_FRAME 9
+
+/* port: port/linux/src/text_hires.c (display.high_res_text) */
+int text_hires_enabled(void);
 
 /* "port multiplayer picture" (the list's, after the Xbox's description
 update, which shows the item's frame): with PLATFORM "xbox", JOIN GAME's
 and CREATE GAME's INTERNET and LAN pictures the Xbox's; Halo PC's with
 "pc" (JOIN GAME's back when PLATFORM changes on the button bar), and
-CO-OP CAMPAIGN's Halo PC's (the Xbox's with "xbox") */
+CO-OP CAMPAIGN's Halo PC's (the Xbox's with "xbox"); with "pc" and HIGH-RES
+TEXT on, INTERNET's the painted Spartans (MULTIPLAYER_SPARTANS_FRAME), else
+mp_options__0.png (the placeholder, or the player's own Halo PC picture) */
 static void multiplayer_picture(struct widget_instance *list)
 {
 	struct widget_instance *picture = named(list->parameters.list.extended_description,
@@ -2420,7 +2429,8 @@ static void multiplayer_picture(struct widget_instance *list)
 	frame = picture->animation.current_frame_index;
 	if (ok_picture_xbox())
 	{
-		if (frame == MULTIPLAYER_JOIN_INTERNET_FRAME || frame == MULTIPLAYER_CREATE_INTERNET_FRAME)
+		if (frame == MULTIPLAYER_JOIN_INTERNET_FRAME || frame == MULTIPLAYER_CREATE_INTERNET_FRAME ||
+			frame == MULTIPLAYER_SPARTANS_FRAME)
 			picture->animation.current_frame_index = MULTIPLAYER_XBOX_INTERNET_FRAME;
 		else if (frame == MULTIPLAYER_JOIN_LAN_FRAME || frame == MULTIPLAYER_CREATE_LAN_FRAME)
 			picture->animation.current_frame_index = MULTIPLAYER_XBOX_LAN_FRAME;
@@ -2429,14 +2439,16 @@ static void multiplayer_picture(struct widget_instance *list)
 	}
 	else if (frame == MULTIPLAYER_COOP_FRAME)
 		picture->animation.current_frame_index = MULTIPLAYER_PC_COOP_FRAME;
-	else if (frame == MULTIPLAYER_XBOX_INTERNET_FRAME)
-		picture->animation.current_frame_index = MULTIPLAYER_JOIN_INTERNET_FRAME;
+	else if (frame == MULTIPLAYER_XBOX_INTERNET_FRAME || frame == MULTIPLAYER_JOIN_INTERNET_FRAME ||
+		frame == MULTIPLAYER_CREATE_INTERNET_FRAME || frame == MULTIPLAYER_SPARTANS_FRAME)
+	{
+		picture->animation.current_frame_index = text_hires_enabled() ?
+			MULTIPLAYER_SPARTANS_FRAME : (frame == MULTIPLAYER_CREATE_INTERNET_FRAME ?
+			MULTIPLAYER_CREATE_INTERNET_FRAME : MULTIPLAYER_JOIN_INTERNET_FRAME);
+	}
 	else if (frame == MULTIPLAYER_XBOX_LAN_FRAME)
 		picture->animation.current_frame_index = MULTIPLAYER_JOIN_LAN_FRAME;
 }
-
-/* port: port/linux/src/text_hires.c (display.high_res_text) */
-int text_hires_enabled(void);
 
 /* "port high res text picture" (a picture's, as it is drawn): its bitmap's
 first frame is the player's ui.map's picture, its second a painted redraw

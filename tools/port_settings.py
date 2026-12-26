@@ -99,7 +99,7 @@ SCREENS = {
             ("SHOW FRAMES:", "display.show_fps", ON_OFF,
              "Draw the frame rate at the bottom right of a game,\ncounted over half a second.", None),
             ("HIGH-RES TEXT:", "display.high_res_text", ON_OFF,
-             "Draw text, titles and the logo in high-res; off\ndraws the game's own.", None),
+             "Draw text, titles and menu items in high-res; off\ndraws the original.", None),
             ("WIDESCREEN LOADING:", "display.widescreen_loading", ON_OFF,
              "Widen the original loading screen, keeping its\nstock sweep and glow trails.", None),
             ("ANTI-ALIASING:", "display.anti_aliasing",
@@ -1300,8 +1300,13 @@ PNG_FRAMES = {
     # (the Multiplayer menu's CO-OP CAMPAIGN with PLATFORM "pc":
     # profile_options__10.png; frame 8: menu_functions.c's
     # MULTIPLAYER_PC_COOP_FRAME)
+    # (and JOIN GAME's and CREATE GAME's INTERNET with PLATFORM "pc" and
+    # HIGH-RES TEXT on, where mp_options__0.png is otherwise drawn: Hispa's
+    # painted Spartans and flag, AUTHORS.md; frame 9:
+    # MULTIPLAYER_SPARTANS_FRAME)
     f"{MT}/mp_options": [
-        ("ce/shell/main_menu/settings_select/player_setup/player_profile_edit/profile_options__10.png", 512, 256)],
+        ("ce/shell/main_menu/settings_select/player_setup/player_profile_edit/profile_options__10.png", 512, 256),
+        ("painted/shell/main_menu/multiplayer_type_select/mp_options.png", 307, 244)],
     # (GAMEPADS' with PLATFORM "pc", whatever the button settings: Halo PC's
     # frame 2, drawn as the placeholder until the player's is in the menus
     # folder; frame 18: menu_functions.c's PROFILE_PC_GAMEPAD_FRAME)

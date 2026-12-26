@@ -18,6 +18,10 @@ struct widget_instance
 };
 static char const *intro = "xbox";
 static char const *config_string(char const *name) { (void)name; return intro; }
+/* (display.high_res_text, for multiplayer_picture) */
+static int high_res_text = 0;
+static int text_hires_enabled(void) { return high_res_text; }
+static void platform_log(char const *format, ...) { (void)format; }
 static struct widget_instance description, picture, bar, ok, cancel, row, list;
 static struct widget_instance *named(struct widget_instance *parent, char const *name, short index)
 {
@@ -188,6 +192,28 @@ int main(int argc, char **argv)
 		CHECK(picture.animation.current_frame_index == 1, "Halo PC's LAN picture not back");
 		intro = "xbox"; picture.animation.current_frame_index = 8; multiplayer_picture(&list);
 		CHECK(picture.animation.current_frame_index == 4, "the Xbox's CO-OP picture not back");
+		/* (HIGH-RES TEXT on: INTERNET's the painted Spartans with PLATFORM
+		"pc", LAN's and CO-OP's as they were; the Xbox's with "xbox") */
+		high_res_text = 1;
+		for (item = 0; item < 6; item++)
+		{
+			short expected = item == 0 || item == 2 ? 9 : pc_frames[item];
+
+			intro = "pc"; picture.animation.current_frame_index = item; multiplayer_picture(&list);
+			CHECK(picture.animation.current_frame_index == expected, "pc, high-res: item %d shows frame %d", item,
+				picture.animation.current_frame_index);
+			multiplayer_picture(&list);
+			CHECK(picture.animation.current_frame_index == expected, "pc, high-res: item %d's picture not kept", item);
+			intro = "xbox"; multiplayer_picture(&list);
+			CHECK(picture.animation.current_frame_index == xbox_frames[item], "xbox, high-res: item %d shows frame %d",
+				item, picture.animation.current_frame_index);
+		}
+		intro = "pc"; picture.animation.current_frame_index = 6; multiplayer_picture(&list);
+		CHECK(picture.animation.current_frame_index == 9, "the Spartans not back with PLATFORM pc");
+		/* (HIGH-RES TEXT off again: mp_options__0.png's frame back) */
+		high_res_text = 0; multiplayer_picture(&list);
+		CHECK(picture.animation.current_frame_index == 0, "mp_options__0.png not back: frame %d",
+			picture.animation.current_frame_index);
 	} else return 2;
 	return 0;
 }

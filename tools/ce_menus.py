@@ -481,6 +481,9 @@ class Art:
                 self.draw(frame_png.group(1), int(frame_png.group(2)), 2, width, height, MENUS / png,
                           self.shown.get(tag, []))
                 self.pngs.append(png)
+            # (a painted redraw, port/assets/menus/painted: embedded as it is)
+            elif not frame_png and png not in self.pngs:
+                self.pngs.append(png)
             lines.append(f"\t\t<frame{attributes([('png', png), ('width', width), ('height', height)])}/>")
         lines.append("\t</bitmap>")
         return "\n".join(lines)

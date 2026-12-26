@@ -1,5 +1,7 @@
 """The settings menu's and Edit Multiplayer Gametype's OK pictures follow
-display.intro (menu_functions.c's profile_ok_picture, gametype_ok_picture)."""
+display.intro (menu_functions.c's profile_ok_picture, gametype_ok_picture),
+and the Multiplayer menu's INTERNET picture with PLATFORM "pc" is the painted
+Spartans with HIGH-RES TEXT on (multiplayer_picture)."""
 import sys
 from pathlib import Path
 
@@ -8,7 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from harness import CHECK_FAILED, build, function, mutated, read, run
 
-NAMES = ('ok_picture_xbox', 'profile_ok_picture', 'gametype_ok_picture', 'multiplayer_picture',
+NAMES = ('ok_picture_xbox', 'profile_platform_picture', 'profile_ok_picture', 'gametype_ok_picture', 'multiplayer_picture',
          'profile_gamepad_layout')
 
 
@@ -45,6 +47,14 @@ def test_case(case):
     (('\tif (ok_picture_xbox())\n\t{\n\t\tif (frame == MULTIPLAYER_JOIN_INTERNET_FRAME',
       '\tif (1)\n\t{\n\t\tif (frame == MULTIPLAYER_JOIN_INTERNET_FRAME'), 'multiplayer'),
     ((' || frame == MULTIPLAYER_CREATE_INTERNET_FRAME', ''), 'multiplayer'),
+    # (the painted Spartans never shown, or whatever HIGH-RES TEXT is)
+    (('text_hires_enabled() ?\n\t\t\tMULTIPLAYER_SPARTANS_FRAME :', '0 ?\n\t\t\tMULTIPLAYER_SPARTANS_FRAME :'),
+     'multiplayer'),
+    (('text_hires_enabled() ?\n\t\t\tMULTIPLAYER_SPARTANS_FRAME :', '1 ?\n\t\t\tMULTIPLAYER_SPARTANS_FRAME :'),
+     'multiplayer'),
+    # (the Spartans kept with PLATFORM "xbox")
+    (('frame == MULTIPLAYER_CREATE_INTERNET_FRAME ||\n\t\t\tframe == MULTIPLAYER_SPARTANS_FRAME)',
+      'frame == MULTIPLAYER_CREATE_INTERNET_FRAME)'), 'multiplayer'),
     # (CO-OP's Halo PC picture never shown)
     (('\telse if (frame == MULTIPLAYER_COOP_FRAME)\n\t\tpicture->animation.current_frame_index = MULTIPLAYER_PC_COOP_FRAME;\n', ''),
      'multiplayer'),

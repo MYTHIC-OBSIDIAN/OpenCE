@@ -122,6 +122,22 @@ static void logged(long index, long number, unsigned long long unix_time)
 	fclose(file);
 }
 
+/* (this run's folder removed as it ends, the profiles' logs in it) */
+static void folder_remove(void)
+{
+	char path[512];
+	long index;
+
+	for (index = 1; index <= 3; index++)
+	{
+		snprintf(path, sizeof(path), "%s/p%ld/achievements.log", folder, index);
+		remove(path);
+		snprintf(path, sizeof(path), "%s/p%ld", folder, index);
+		rmdir(path);
+	}
+	rmdir(folder);
+}
+
 static char const *line_of(char const *text, char const *start)
 {
 	char const *found = strstr(text, start);
@@ -140,6 +156,11 @@ int main(int argc, char **argv)
 	snprintf(folder, sizeof(folder), "%s", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");
 	snprintf(folder + strlen(folder), sizeof(folder) - strlen(folder), "/achievements_report_%ld", (long)getpid());
 	mkdir_p(folder);
+	exit_procedure = NULL;
+	{
+#undef atexit
+		atexit(folder_remove);
+	}
 	profiles[0].index = 0x80000001; profiles[0].name = L"OBSIDIAN";
 	profiles[1].index = 0x80000002; profiles[1].name = L"A:B*C?.";
 	/* (an index whose profile does not read: no report) */

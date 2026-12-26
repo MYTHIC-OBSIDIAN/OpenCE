@@ -23,6 +23,10 @@
   ui.map's with it off): NinjaMilez's own vector redraw, rendered with
   their own renderer, its surface texture traced from reference imagery
   (`port/assets/menus/painted/shell/main_menu/halo_logo.png`).
+- **The multiplayer menu's picture** (the red and blue Spartans and the
+  flag, drawn for INTERNET with HIGH-RES TEXT on and PLATFORM "pc"):
+  Hispa's redraw, similar to Custom Edition's
+  (`port/assets/menus/painted/shell/main_menu/multiplayer_type_select/mp_options.png`).
 
 ## Third-party art
 
