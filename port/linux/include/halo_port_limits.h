@@ -108,8 +108,12 @@ stranded players they move, latched buttons through an input stall, and
 square roots in single precision.
 Version 60: OpenCE 1.0.8's map sharing: zlib-compressed Custom Edition map
 pieces and MCC package blocks (asked for only of a machine that says it can
-send them), and a download asking eight pieces of each machine at once. */
-#define HALO_PORT_NETWORK_VERSION 60
+send them), and a download asking eight pieces of each machine at once.
+Version 61: OpenCE's boost fixes: the host marks its push of a vehicle by the
+vehicle's own looping effect (a boost) on the damage aftermath event
+(_damage_event_vehicle_push_bit), which its driver's machine gave it already,
+and takes such a vehicle as fast as that push takes it. */
+#define HALO_PORT_NETWORK_VERSION 61
 /* ... the advertisement's reserved bytes: the version (a little-endian word),
 then flags (the byte after them, once OpenCE's gametypes' kind, zero) */
 #define HALO_PORT_ADVERTISED_VERSION_OFFSET 0

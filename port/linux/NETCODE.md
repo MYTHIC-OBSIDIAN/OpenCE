@@ -694,11 +694,13 @@ asks eight pieces of each machine at once, and Custom Edition map pieces and
 MCC package blocks go compressed with zlib between machines that both say
 they can (see "Map sharing").
 
-For a vehicle pushed by its own looping effect, the host marks bit 4 of
-`kill_flags` on the damage aftermath event. Earlier clients read those flags
-only on killing blows. Earlier hosts clear the flags on aftermath events.
-Until a client receives a marked push it replays the host's pushes without
-predicting them. The network version stays 46.
+Version 61 is OpenCE's fixes for boosting vehicles (network version 61): for
+a vehicle pushed by its own looping effect (the Spectre's and Brute Ghost's
+boost), the host marks bit 3 of `kill_flags` on the damage aftermath event
+(`_damage_event_vehicle_push_bit`), and the driver's machine, which gives the
+vehicle that push itself, leaves out the host's word of it. Until a client
+receives a marked push it replays the host's pushes without predicting
+them.
 
 `port/linux/network_format.txt` records the wire format of the current
 version (`tools/network_format.py`): `test_linux_port.py` fails when the
