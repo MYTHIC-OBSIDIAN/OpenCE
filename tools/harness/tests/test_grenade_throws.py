@@ -20,7 +20,6 @@ CONTROLS = [
     (' || game_time_get() - throw_time > GRENADE_THROW_TICKS)', ')', 'old-throw'),
     ('if (count != host_count - 1)', 'if (FALSE)', 'no-throw'),
     ('!may_have_thrown || ', '', 'no-throw'),
-    ('infection_unit_is_zombie(unit_index) ||', '', 'no-throw'),
     ('if (grenades->unit_index != unit_index)', 'if (grenades->unit_index == NONE)', 'no-throw'),
     ('unit->unit.player_index == NONE ||', '', 'no-throw'),
     ('unit->unit.current_grenade_index = current_type;', '(void)0;', 'busy'),

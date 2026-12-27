@@ -19,14 +19,13 @@ struct unit_datum
 };
 static struct unit_datum unit;
 static short extra_counts[2];
-static boolean client, zombie, busy;
+static boolean client, busy;
 static long now;
 static int throws;
 
 static struct unit_datum *unit_get(long index) { return &unit; }
 static long game_time_get(void) { return now; }
 static boolean network_game_distributed_client(void) { return client; }
-static boolean infection_unit_is_zombie(long index) { return zombie; }
 static void mcc_grenades_set(long index, short type, short count) { extra_counts[type - 2] = count; }
 static short carried(short type) { return type < 2 ? unit.unit.grenade_counts[type] : extra_counts[type - 2]; }
 void network_objects_note_grenade_throw(long unit_index, short grenade_type);
@@ -167,7 +166,7 @@ int main(int argc, char **argv)
 		CHECK(throws == 2, "thrown %d times", throws);
 	}
 	/* what is no throw: the first count, a pickup, more than one gone, the
-	weapons changed too, a zombie's, a unit of another life, an AI unit's */
+	weapons changed too, a unit of another life, an AI unit's */
 	CASE("no-throw")
 	{
 		host_says(0, 0, TRUE);
@@ -175,10 +174,8 @@ int main(int argc, char **argv)
 		host_says(0, 2, TRUE);
 		host_says(0, 1, FALSE);
 		CHECK(!throws && carried(0) == 1, "thrown %d times, %d left", throws, carried(0));
-		zombie = TRUE;
-		host_says(0, 0, TRUE);
-		zombie = FALSE;
-		CHECK(!throws, "a zombie threw");
+		host_says(0, 0, FALSE);
+		CHECK(!throws, "thrown with the weapons changed");
 		host_says(0, 1, TRUE);
 		CHECK(network_objects_client_grenade_count(UNIT + 0x10000, 0, 0, TRUE) == 0 && !throws, "another life's throw");
 		host_says(0, 1, TRUE);

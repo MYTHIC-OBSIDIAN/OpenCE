@@ -68,7 +68,6 @@ same datum index (identifier and all), so that any message can name one:
 #include "items/equipment_definitions.h"
 #include "camera/observer.h"
 #include "cutscene/cinematics.h"
-#include "infection.h"
 #include "mcc_grenades.h"
 #include "network_coop.h"
 #include "network_distributed.h"
@@ -3473,8 +3472,7 @@ short network_objects_client_grenade_count(
 	{
 		char current_type = unit->unit.current_grenade_index;
 
-		if (!may_have_thrown || infection_unit_is_zombie(unit_index) ||
-			unit->unit.grenade_throw_state != _unit_grenade_throw_idle)
+		if (!may_have_thrown || unit->unit.grenade_throw_state != _unit_grenade_throw_idle)
 		{
 			return count;
 		}
